@@ -5,7 +5,7 @@ namespace SpaceGame.Tests
 {
     /// <summary>
     /// Arena rounds and arena damage. Rounds: last side standing takes it, both down together is a
-    /// replay. Damage: nothing outside a live round, nothing from a teammate, and no hit worth more
+    /// replay; in capture the flag the capture takes it, and the clock running out is a replay. Damage: nothing outside a live round, nothing from a teammate, and no hit worth more
     /// than the cap — the cap is the promise that nobody is ever one-shot.
     /// </summary>
     public class ArenaRulesTests
@@ -39,23 +39,6 @@ namespace SpaceGame.Tests
             Assert.IsFalse(ArenaRules.CanStartRound(0, 0));
         }
 
-        [TestCase(1, 0, ArenaRules.Undecided)]
-        [TestCase(0, 2, ArenaRules.Undecided)]
-        [TestCase(0, 0, ArenaRules.Draw)]
-        public void APracticeRoundRunsUntilEveryoneIsDownAndScoresNothing(int alive0, int alive1, int expected)
-        {
-            Assert.AreEqual(expected, ArenaRules.EvaluateRound(alive0, alive1, practice: true));
-        }
-
-        [Test]
-        public void PracticeIsOfferedOnlyWhileARealRoundCannotStart()
-        {
-            Assert.IsTrue(ArenaRules.CanStartPractice(1, 0));
-            Assert.IsTrue(ArenaRules.CanStartPractice(0, 3));
-            Assert.IsFalse(ArenaRules.CanStartPractice(1, 1));
-            Assert.IsFalse(ArenaRules.CanStartPractice(0, 0));
-        }
-
         [TestCase(2, 0, 1)]
         [TestCase(0, 3, 0)]
         [TestCase(1, 0, -1)]
@@ -65,6 +48,37 @@ namespace SpaceGame.Tests
         public void AnEmptySideIsFilledOnlyWhenThereIsSomeoneToSpare(int players0, int players1, int expected)
         {
             Assert.AreEqual(expected, ArenaRules.SideToFill(players0, players1));
+        }
+
+        [TestCase(1, 0, 1)]
+        [TestCase(0, 1, 0)]
+        [TestCase(3, 0, 1)]
+        [TestCase(1, 1, -1)]
+        [TestCase(0, 0, -1)]
+        public void AnNpcStandsInOnlyForASideWithNoPlayersAgainstOneWithSome(int players0, int players1, int expected)
+        {
+            Assert.AreEqual(expected, ArenaRules.SideForNpc(players0, players1));
+        }
+
+        [TestCase(0, 2, 2, false, 0)]
+        [TestCase(1, 2, 2, true, 1)]
+        [TestCase(ArenaRules.Undecided, 2, 2, false, ArenaRules.Undecided)]
+        [TestCase(ArenaRules.Undecided, 2, 2, true, ArenaRules.Draw)]
+        [TestCase(ArenaRules.Undecided, 0, 2, false, 1)]
+        [TestCase(ArenaRules.Undecided, 1, 0, false, 0)]
+        [TestCase(ArenaRules.Undecided, 0, 0, false, ArenaRules.Draw)]
+        public void AFlagRoundGoesToTheCaptureThenTheForfeitThenTheClock(int capturedBy, int players0, int players1,
+                                                                         bool timeUp, int expected)
+        {
+            Assert.AreEqual(expected, ArenaRules.EvaluateFlagRound(capturedBy, players0, players1, timeUp));
+        }
+
+        [Test]
+        public void AnUnknownStoredModeReadsAsElimination()
+        {
+            Assert.AreEqual(ArenaMode.CaptureTheFlag, ArenaModes.FromIndex(1));
+            Assert.AreEqual(ArenaMode.Elimination, ArenaModes.FromIndex(7));
+            Assert.AreEqual(ArenaMode.Elimination, ArenaModes.FromIndex(-1));
         }
 
         [Test]

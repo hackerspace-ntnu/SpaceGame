@@ -17,7 +17,8 @@ namespace SpaceGame.Presentation
     /// <para>
     /// The arena route opens the same page with the team count locked at
     /// <see cref="ArenaRules.TeamCount"/>: only the team size is the host's to choose, and "Start
-    /// lobby" leads to <see cref="MainMenuUI.EnterArenaLobby"/> instead.
+    /// lobby" leads to <see cref="MainMenuUI.EnterArenaLobby"/> instead. In place of the Teams row it
+    /// has a Mode row: what takes a round (<see cref="ArenaMode"/>).
     /// </para>
     /// </summary>
     public class VersusRulesUI : MenuScreen
@@ -28,11 +29,15 @@ namespace SpaceGame.Presentation
         /// <summary>What the lobby reads when it creates the session.</summary>
         public static int StagedTeamSize { get; set; } = VersusRules.DefaultTeamSize;
 
+        /// <summary>What the lobby reads when it creates an arena session.</summary>
+        public static ArenaMode StagedArenaMode { get; set; } = ArenaMode.Elimination;
+
         private bool arena;
 
         private MenuStepper teamsStepper;
         private MenuStepper teamSizeStepper;
         private TextMeshProUGUI seatsLabel;
+        private TextMeshProUGUI modeLabel;
 
         /// <summary>
         /// Opens the screen, resetting the staged rules to defaults first.
@@ -69,6 +74,7 @@ namespace SpaceGame.Presentation
         {
             StagedTeams = VersusRules.DefaultTeams;
             StagedTeamSize = VersusRules.DefaultTeamSize;
+            StagedArenaMode = ArenaMode.Elimination;
         }
 
         /// <summary>
@@ -111,6 +117,15 @@ namespace SpaceGame.Presentation
             $"{VersusRules.Seats(teams, teamSize)} of {VersusRules.MaxSeats} seats";
 
         private static int Clamp(int value, int min, int max) => value < min ? min : (value > max ? max : value);
+
+        private static string DescribeMode(ArenaMode mode) => $"Mode:  {mode.DisplayName()}";
+
+        /// <summary>Two modes, so a press simply moves to the other one.</summary>
+        private void CycleMode()
+        {
+            StagedArenaMode = ArenaModes.FromIndex(((int)StagedArenaMode + 1) % ArenaModes.Count);
+            modeLabel.text = DescribeMode(StagedArenaMode);
+        }
 
         // ---------------------------------------------------------------- actions
 
@@ -156,8 +171,13 @@ namespace SpaceGame.Presentation
             RectTransform column = Column();
 
             // An arena is always two sides, so its page has no Teams row at all — a stepper that
-            // never moves would only look broken.
-            if (!arena)
+            // never moves would only look broken. Its first row picks the mode instead.
+            if (arena)
+            {
+                MenuEntry.Create(EntryPrefab, column, "ModeButton", DescribeMode(StagedArenaMode),
+                                 MenuEntry.ActionSize, ActionHeight, CycleMode, out modeLabel);
+            }
+            else
             {
                 // Both steppers keep VersusRules' full own-axis range for the lifetime of the page,
                 // rather than being re-narrowed from Refresh via SetLimits to whatever the OTHER axis's

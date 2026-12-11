@@ -56,6 +56,13 @@ namespace SpaceGame.Core.Lobbies
         /// </summary>
         public const string ModeArena = "arena";
 
+        /// <summary>
+        /// What takes a round in an arena lobby, as an <c>ArenaMode</c> number. Only on arena
+        /// lobbies. Public, like <see cref="Mode"/>, so a joiner can see what they are joining
+        /// before they are in.
+        /// </summary>
+        public const string ArenaMode = "ArenaMode";
+
         /// <summary>How many teams this VS lobby is split into. Member: meaningless until you are in.</summary>
         public const string TeamCount = "TeamCount";
 

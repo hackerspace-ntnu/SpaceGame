@@ -8,13 +8,16 @@ using SpaceGame.Items;
 namespace SpaceGame.Gameplay.Arena
 {
     /// <summary>
-    /// One arena match: two teams, rounds of last-team-standing, first to
-    /// <see cref="roundsToWin"/> takes it.
+    /// One arena match: two teams, rounds of last-team-standing — or of capture the flag, see
+    /// <c>ArenaMatch.CaptureTheFlag.cs</c> — first to <see cref="roundsToWin"/> takes it. Every round
+    /// opens with an artifact draft, see <c>ArenaMatch.Draft.cs</c>. A side with no players gets an
+    /// NPC to fight for it, see <c>ArenaMatch.Npc.cs</c>.
     ///
     /// <para>
     /// <b>Server</b>: runs the phases (<see cref="ArenaPhase"/>), resets the floor and revives
-    /// everyone at their team's spawn between rounds, arms the weapon pads when a round goes live,
-    /// drops a dead player's weapons where they fell, and puts back anyone found outside the walls.
+    /// everyone at their team's spawn between rounds, deals the draft and hands back what everyone
+    /// drafted, arms the weapon pads when a round goes live, drops a dead player's pad weapons where
+    /// they fell, and puts back anyone found outside the walls.
     /// It is also every contestant's <see cref="IDamageFilter"/>: no damage outside a live round,
     /// none between teammates, and every hit scaled and capped by <see cref="ArenaDamageRules"/>.
     /// </para>
@@ -35,9 +38,14 @@ namespace SpaceGame.Gameplay.Arena
     /// Nothing here is saved: a match is a single session, and the arena scene has no save system.
     /// </summary>
     [DisallowMultipleComponent]
-    public class ArenaMatch : NetworkBehaviour, IDamageFilter
+    public partial class ArenaMatch : NetworkBehaviour, IDamageFilter
     {
         public static ArenaMatch Instance { get; private set; }
+
+        [Header("Mode")]
+        [Tooltip("What takes a round when no lobby chose — pressing Play in this scene. A lobby's " +
+                 "choice always wins.")]
+        [SerializeField] private ArenaMode modeWithoutLobby = ArenaMode.Elimination;
 
         [Header("Rounds")]
         [SerializeField, Min(1)] private int roundsToWin = 3;
@@ -79,28 +87,59 @@ namespace SpaceGame.Gameplay.Arena
             NetworkVariableReadPermission.Everyone,
             NetworkVariableWritePermission.Server);
 
-        /// <summary>A player in the match, with the parts of them the server reaches for.</summary>
+        /// <summary>
+        /// Someone in the match, with the parts of them the server reaches for: a player, or the NPC
+        /// standing in for a side with none (<c>ArenaMatch.Npc.cs</c>).
+        /// </summary>
         private sealed class Contestant
         {
+            /// <summary>The player. Null for an NPC.</summary>
             public PlayerIdentity Identity;
             public HealthComponent Health;
+
+            /// <summary>A player's hotbar and their way back from death. Both null for an NPC.</summary>
             public PlayerInventoryNetwork Inventory;
             public PlayerRespawn Respawn;
+
             public System.Action Died;
 
-            public int Team => Identity != null ? Identity.Team : ArenaDamageRules.NoTeam;
+            /// <summary>Set once, at creation: a destroyed player's <see cref="Identity"/> reads as null too.</summary>
+            public bool IsNpc;
+
+            /// <summary>The side an NPC stands in for, fixed for as long as it does.</summary>
+            public int NpcTeam = ArenaDamageRules.NoTeam;
+
+            /// <summary>An NPC's current body; null from its death until the next revive puts down a fresh one.</summary>
+            public GameObject NpcBody;
+
+            /// <summary>Capture the flag: server time this dead player comes back at; 0 when none is due.</summary>
+            public double RespawnAt;
+
+            /// <summary>The artifacts they picked in the draft, oldest first; theirs until the match ends.</summary>
+            public readonly List<InventoryItem> Drafted = new();
+
+            public int Team => IsNpc ? NpcTeam : Identity != null ? Identity.Team : ArenaDamageRules.NoTeam;
+
+            public Transform Body => IsNpc ? NpcBody != null ? NpcBody.transform : null
+                                           : Identity != null ? Identity.transform : null;
+
+            public string Name => IsNpc ? $"the NPC for {VersusRules.TeamName(NpcTeam)}" : Identity.DisplayName;
 
             public bool InMatch => Team >= 0 && Team < ArenaRules.TeamCount;
+
+            public bool Standing => InMatch && Health != null && Health.Alive;
+
+            /// <summary>Whether the round reset and a flag round's respawn can put them back on the field.</summary>
+            public bool CanBePlaced => IsNpc || Respawn != null;
+
+            /// <summary>Whether they are dealt a hand in the draft: players only.</summary>
+            public bool Drafts => InMatch && !IsNpc;
         }
 
         private readonly List<Contestant> contestants = new();
         private readonly List<Vector3> occupied = new();
 
         private PlayerController localPlayer;
-
-        // Who is in the arena per side as of the last server tick, living or dead.
-        private int playersTeam0;
-        private int playersTeam1;
 
         public ArenaMatchState State => state.Value;
 
@@ -117,40 +156,12 @@ namespace SpaceGame.Gameplay.Arena
         public int RoundsToWin => roundsToWin;
 
         /// <summary>
-        /// Whether a player may be given a body right now. Not while a real round is live: someone
-        /// who joins mid-round would be a fresh player dropped into an elimination, so they wait for
-        /// the next one. A practice round lets them straight in — their arrival on the empty side is
-        /// what starts the real match.
+        /// Whether a player may be given a body right now. Not while an elimination round is live:
+        /// someone who joins mid-round would be a fresh player dropped into an elimination, so they
+        /// wait for the next one. Capture the flag lets them straight in, since the dead come back
+        /// mid-round anyway.
         /// </summary>
-        public bool AcceptsSpawns => state.Value.Phase != ArenaPhase.Fighting || state.Value.Practice;
-
-        /// <summary>
-        /// Server. Whether <see cref="TogglePractice"/> would do anything: the match is waiting with
-        /// someone in it but not on both sides, or a practice round is already running.
-        /// </summary>
-        public bool CanTogglePractice =>
-            IsServer && (state.Value.Practice
-                ? state.Value.Phase == ArenaPhase.Countdown || state.Value.Phase == ArenaPhase.Fighting
-                : state.Value.Phase == ArenaPhase.Waiting && ArenaRules.CanStartPractice(playersTeam0, playersTeam1));
-
-        /// <summary>
-        /// Server, the host's call. Starts a practice round when the match is waiting for an
-        /// opponent — so the arena can be tried alone — or ends the practice round that is running.
-        /// A practice round is reset like any other round, is never scored, and gives way to a real
-        /// round as soon as both sides have a player.
-        /// </summary>
-        public void TogglePractice()
-        {
-            if (!CanTogglePractice) return;
-
-            ArenaMatchState next = state.Value;
-            double now = NetworkManager.ServerTime.Time;
-
-            if (next.Practice) EndRound(ref next, ArenaRules.Draw, now);
-            else BeginRound(ref next, now, practice: true);
-
-            state.Value = next;
-        }
+        public bool AcceptsSpawns => state.Value.Phase != ArenaPhase.Fighting || IsFlagMatch;
 
         private void Awake()
         {
@@ -172,6 +183,12 @@ namespace SpaceGame.Gameplay.Arena
 
         public override void OnNetworkSpawn()
         {
+            if (IsServer)
+            {
+                ChooseMode();
+                CheckNpcPrefab();
+            }
+
             PlayerIdentity.RosterChanged += OnRosterChanged;
             OnRosterChanged();
         }
@@ -238,8 +255,12 @@ namespace SpaceGame.Gameplay.Arena
             }
         }
 
-        // The revive at the next round takes them out again: PlayerController.OnRevive exits it.
-        private void Spectate() => localPlayer.EnterSpectatorMode();
+        // The revive takes them out again: PlayerController.OnRevive exits it.
+        private void Spectate()
+        {
+            NoteLocalDeath();
+            localPlayer.EnterSpectatorMode();
+        }
 
         // ──────────────────────────────────────────────────────────────── server
 
@@ -250,38 +271,39 @@ namespace SpaceGame.Gameplay.Arena
             ArenaMatchState next = state.Value;
             double now = NetworkManager.ServerTime.Time;
 
+            // Sides are only rebalanced between rounds — a round's sides are settled until it is
+            // decided — and whatever round comes next stands everyone at their side's spawn.
+            bool betweenRounds = next.Phase == ArenaPhase.Waiting || next.Phase == ArenaPhase.RoundOver;
+
+            CountPlayers(out int players0, out int players1);
+            if (betweenRounds && FillEmptySide(ArenaRules.SideToFill(players0, players1), players0 + players1))
+                CountPlayers(out players0, out players1);
+
+            StandInForEmptySide(players0, players1, betweenRounds);
+
             Count(out int total0, out int total1, out int alive0, out int alive1);
 
-            // Never in a real round — its sides are settled until it is decided. Whatever round
-            // comes next stands the moved player at their new side's spawn.
-            if ((next.Phase == ArenaPhase.Waiting || next.Practice) &&
-                FillEmptySide(ArenaRules.SideToFill(total0, total1)))
-                Count(out total0, out total1, out alive0, out alive1);
-
-            playersTeam0 = total0;
-            playersTeam1 = total1;
             next.AliveTeam0 = (byte)alive0;
             next.AliveTeam1 = (byte)alive1;
 
             switch (next.Phase)
             {
                 case ArenaPhase.Waiting:
-                    if (ArenaRules.CanStartRound(total0, total1)) BeginRound(ref next, now, practice: false);
+                    if (ArenaRules.CanStartRound(total0, total1)) BeginRound(ref next, now);
+                    break;
+
+                case ArenaPhase.Drafting:
+                    TickDraft(ref next, now);
                     break;
 
                 case ArenaPhase.Countdown:
-                    if (now >= next.PhaseEndsAt) GoLive(ref next);
+                    if (now >= next.PhaseEndsAt) GoLive(ref next, now);
                     break;
 
                 case ArenaPhase.Fighting:
-                    // Someone arrived on the empty side: the practice is over, the match begins.
-                    if (next.Practice && ArenaRules.CanStartRound(total0, total1))
-                    {
-                        BeginRound(ref next, now, practice: false);
-                        break;
-                    }
-
-                    int winner = ArenaRules.EvaluateRound(alive0, alive1, next.Practice);
+                    int winner = IsFlagMatch
+                        ? EvaluateFlagRound(in next, now, total0, total1)
+                        : ArenaRules.EvaluateRound(alive0, alive1);
                     if (winner != ArenaRules.Undecided) EndRound(ref next, winner, now);
                     else KeepInside();
                     break;
@@ -289,21 +311,40 @@ namespace SpaceGame.Gameplay.Arena
                 case ArenaPhase.RoundOver:
                     if (now < next.PhaseEndsAt) break;
 
-                    if (ArenaRules.CanStartRound(total0, total1))
-                    {
-                        BeginRound(ref next, now, practice: false);
-                    }
-                    else
-                    {
-                        next.Phase = ArenaPhase.Waiting;
-                        next.Practice = false;
-                    }
+                    if (ArenaRules.CanStartRound(total0, total1)) BeginRound(ref next, now);
+                    else next.Phase = ArenaPhase.Waiting;
                     break;
             }
+
+            if (IsFlagMatch) KeepFlagInPlay(next.Phase);
+            TendNpcs(next.Phase);
 
             if (!next.Equals(state.Value)) state.Value = next;
         }
 
+        /// <summary>Players only, living or dead, per side — the NPC is not counted.</summary>
+        private void CountPlayers(out int players0, out int players1)
+        {
+            players0 = players1 = 0;
+
+            foreach (Contestant contestant in contestants)
+            {
+                if (contestant.IsNpc || !contestant.InMatch) continue;
+
+                if (contestant.Team == 0) players0++;
+                else players1++;
+            }
+        }
+
+        /// <summary>
+        /// Whether every connected client has a body in the arena. Until then someone still loading
+        /// may well have picked the side that looks empty, and balancing for them — moving a
+        /// player, or seating an NPC — would be undone the moment they arrive.
+        /// </summary>
+        private bool EveryoneHasArrived(int playersInMatch) =>
+            playersInMatch >= NetworkManager.ConnectedClientsIds.Count;
+
+        /// <summary>Everyone in the match per side, the NPC included; alive is who is standing now.</summary>
         private void Count(out int total0, out int total1, out int alive0, out int alive1)
         {
             total0 = total1 = alive0 = alive1 = 0;
@@ -327,7 +368,8 @@ namespace SpaceGame.Gameplay.Arena
         ///
         /// <para>
         /// The newest arrival goes rather than the host, who set the match up. The roster is
-        /// told too, so a reconnect brings them back to the side they now play on.
+        /// told too, so a reconnect brings them back to the side they now play on. Only players
+        /// move: an NPC is never one of the several.
         /// </para>
         ///
         /// <para>
@@ -336,26 +378,23 @@ namespace SpaceGame.Gameplay.Arena
         /// <see cref="PlayerIdentity.Team"/>, which this does change.
         /// </para>
         /// </summary>
-        private bool FillEmptySide(int side)
+        private bool FillEmptySide(int side, int playersInMatch)
         {
-            if (side < 0) return false;
+            // Moving a player for someone still loading would unbalance a 2v2 into a 1v3 the moment
+            // they arrive.
+            if (side < 0 || !EveryoneHasArrived(playersInMatch)) return false;
 
             Contestant mover = null;
-            int inMatch = 0;
 
             foreach (Contestant contestant in contestants)
             {
-                if (!contestant.InMatch) continue;
+                if (contestant.IsNpc || !contestant.InMatch) continue;
 
-                inMatch++;
                 if (contestant.Team != side && (mover == null || !contestant.Identity.IsSessionHost))
                     mover = contestant;
             }
 
-            // Only once everyone connected is standing in the arena. Someone still loading may well
-            // have picked the empty side, and moving a player for them would unbalance a 2v2 into
-            // a 1v3 the moment they arrive.
-            if (mover == null || inMatch < NetworkManager.ConnectedClientsIds.Count) return false;
+            if (mover == null) return false;
 
             VersusTeamRoster.Claim(mover.Identity.OwnerClientId, side, ArenaRules.TeamCount);
             mover.Identity.SetTeam(side);
@@ -365,23 +404,31 @@ namespace SpaceGame.Gameplay.Arena
             return true;
         }
 
-        private void BeginRound(ref ArenaMatchState next, double now, bool practice)
+        private void BeginRound(ref ArenaMatchState next, double now)
         {
             ClearFloor();
             ReviveEveryone();
+            if (IsFlagMatch) flag.Deploy();
 
-            // A practice round is not one of the match's rounds, so it does not advance the count.
-            if (!practice) next.Round++;
-            next.Practice = practice;
+            next.Round++;
             next.RoundWinner = ArenaRules.Undecided;
+
+            if (Drafts)
+            {
+                OpenDraft(ref next, now);
+                return;
+            }
+
             next.Phase = ArenaPhase.Countdown;
             next.PhaseEndsAt = now + countdownSeconds;
         }
 
-        private void GoLive(ref ArenaMatchState next)
+        private void GoLive(ref ArenaMatchState next, double now)
         {
             next.Phase = ArenaPhase.Fighting;
-            next.PhaseEndsAt = 0d;
+
+            // An elimination round runs until a side is gone; a flag round is on the clock.
+            next.PhaseEndsAt = IsFlagMatch ? now + flagRoundSeconds : 0d;
 
             foreach (ArenaWeaponPad pad in pads)
                 if (pad != null) pad.Arm();
@@ -429,23 +476,29 @@ namespace SpaceGame.Gameplay.Arena
             }
         }
 
-        /// <summary>Empty hands, full health, back at their team's spawn — the living and the dead alike.</summary>
+        /// <summary>
+        /// Empty hands but for what they drafted, full health, back at their team's spawn — the
+        /// living and the dead alike. An NPC gets a fresh body there.
+        /// </summary>
         private void ReviveEveryone()
         {
             occupied.Clear();
 
             foreach (Contestant contestant in contestants)
             {
-                if (!contestant.InMatch || contestant.Respawn == null) continue;
+                contestant.RespawnAt = 0d;
+                if (!contestant.InMatch || !contestant.CanBePlaced) continue;
 
                 if (contestant.Inventory != null)
                     for (int slot = 0; slot < contestant.Inventory.GetInventorySize(); slot++)
                         contestant.Inventory.TryRemoveItem(slot);
 
+                GiveDrafted(contestant);
+
                 if (!TryGetSpawnPose(contestant.Team, occupied, out Vector3 position, out Quaternion rotation))
                 {
                     Debug.LogError($"[Arena] No spawn for {VersusRules.TeamName(contestant.Team)} could " +
-                                   $"take '{contestant.Identity.DisplayName}' — is an ArenaTeamSpawn for " +
+                                   $"take '{contestant.Name}' — is an ArenaTeamSpawn for " +
                                    "that team authored, with ground under it?", this);
                     continue;
                 }
@@ -453,8 +506,15 @@ namespace SpaceGame.Gameplay.Arena
                 // Remembered here, not read back from the body: the move is performed by the owner a
                 // round trip from now, so every body is still where it was when the next one is placed.
                 occupied.Add(position);
-                contestant.Respawn.ReviveAt(position, rotation);
+                Place(contestant, position, rotation);
             }
+        }
+
+        /// <summary>Revives a contestant at a pose: a player through their own respawn, an NPC as a fresh body.</summary>
+        private void Place(Contestant contestant, Vector3 position, Quaternion rotation)
+        {
+            if (contestant.IsNpc) PlaceNpc(contestant, position, rotation);
+            else contestant.Respawn.ReviveAt(position, rotation);
         }
 
         /// <summary>Puts anyone who got past the walls back at their team's spawn.</summary>
@@ -464,27 +524,30 @@ namespace SpaceGame.Gameplay.Arena
 
             foreach (Contestant contestant in contestants)
             {
-                if (!contestant.InMatch || contestant.Health == null || !contestant.Health.Alive) continue;
+                if (!contestant.Standing) continue;
 
-                Transform body = contestant.Identity.transform;
-                if (bounds.Contains(body.position)) continue;
+                Transform body = contestant.Body;
+                if (body == null || bounds.Contains(body.position)) continue;
 
-                if (TryGetSpawnPose(contestant.Team, out Vector3 position, out Quaternion rotation))
-                    NetworkedTeleport.Move(body.gameObject, position, rotation);
+                if (!TryGetSpawnPose(contestant.Team, out Vector3 position, out Quaternion rotation)) continue;
+
+                // An NPC's NavMeshAgent would not follow a teleport, so it gets a fresh body instead.
+                if (contestant.IsNpc) PlaceNpc(contestant, position, rotation);
+                else NetworkedTeleport.Move(body.gameObject, position, rotation);
             }
         }
 
         /// <summary>
         /// Server. A standing position at one of a team's spawns, kept clear of every living
-        /// player, facing into the arena. False when no spawn for that team can vouch for ground.
+        /// contestant, facing into the arena. False when no spawn for that team can vouch for ground.
         /// </summary>
         public bool TryGetSpawnPose(int team, out Vector3 position, out Quaternion rotation)
         {
             occupied.Clear();
 
             foreach (Contestant contestant in contestants)
-                if (contestant.Health != null && contestant.Health.Alive)
-                    occupied.Add(contestant.Identity.transform.position);
+                if (contestant.Health != null && contestant.Health.Alive && contestant.Body != null)
+                    occupied.Add(contestant.Body.position);
 
             return TryGetSpawnPose(team, occupied, out position, out rotation);
         }
@@ -523,13 +586,16 @@ namespace SpaceGame.Gameplay.Arena
 
         // ──────────────────────────────────────────────────────── contestants (server)
 
-        /// <summary>Follows the roster: every spawned player is a contestant, filtered and watched for death.</summary>
+        /// <summary>
+        /// Follows the roster: every spawned player is a contestant, filtered and watched for death.
+        /// The NPC is not on the roster; <see cref="StandInForEmptySide"/> seats and dismisses it.
+        /// </summary>
         private void SyncContestants()
         {
             for (int i = contestants.Count - 1; i >= 0; i--)
             {
                 Contestant contestant = contestants[i];
-                if (contestant.Identity != null && contestant.Identity.IsSpawned) continue;
+                if (contestant.IsNpc || (contestant.Identity != null && contestant.Identity.IsSpawned)) continue;
 
                 Release(contestant);
                 contestants.RemoveAt(i);
@@ -547,16 +613,19 @@ namespace SpaceGame.Gameplay.Arena
                     Respawn = identity.GetComponentInChildren<PlayerRespawn>()
                 };
 
-                contestant.Died = () => OnContestantDied(contestant);
-
-                if (contestant.Health != null)
-                {
-                    contestant.Health.AddFilter(this);
-                    contestant.Health.OnDeath += contestant.Died;
-                }
-
+                Watch(contestant);
                 contestants.Add(contestant);
             }
+        }
+
+        /// <summary>Filters every hit on the contestant's current body and hears its death.</summary>
+        private void Watch(Contestant contestant)
+        {
+            contestant.Died ??= () => OnContestantDied(contestant);
+            if (contestant.Health == null) return;
+
+            contestant.Health.AddFilter(this);
+            contestant.Health.OnDeath += contestant.Died;
         }
 
         private void Release(Contestant contestant)
@@ -567,26 +636,39 @@ namespace SpaceGame.Gameplay.Arena
             contestant.Health.OnDeath -= contestant.Died;
         }
 
-        /// <summary>A death in a live round drops everything the player was carrying where they fell.</summary>
+        /// <summary>
+        /// A death in a live round drops everything the player was carrying where they fell, except
+        /// what they drafted. In capture the flag it also starts their wait to come back; the flag
+        /// they may have carried is dropped by the next tick, which sees its carrier is no longer
+        /// standing.
+        /// </summary>
         private void OnContestantDied(Contestant contestant)
         {
-            if (state.Value.Phase != ArenaPhase.Fighting || contestant.Inventory == null) return;
+            if (state.Value.Phase != ArenaPhase.Fighting) return;
 
-            for (int slot = 0; slot < contestant.Inventory.GetInventorySize(); slot++)
-                contestant.Inventory.DropSlot(slot);
+            if (IsFlagMatch) ScheduleRespawn(contestant);
+
+            if (contestant.Inventory != null) DropUndrafted(contestant);
         }
 
-        /// <summary>Every hit on a contestant, on the server, before it lands. See <see cref="ArenaDamageRules"/>.</summary>
+        /// <summary>
+        /// Every hit on a contestant, on the server, before it lands. See <see cref="ArenaDamageRules"/>.
+        /// The attacker is whichever contestant's body dealt it — <see cref="DamageHit.Source"/> is
+        /// the attacker's root — so an NPC's shots are a side's shots like a player's.
+        /// </summary>
         public void Filter(HealthComponent victim, ref DamageHit hit)
         {
             Contestant target = contestants.Find(c => c.Health == victim);
             if (target == null) return;
 
-            PlayerIdentity attacker = hit.Source != null ? hit.Source.GetComponentInParent<PlayerIdentity>() : null;
+            Transform source = hit.Source;
+            Contestant attacker = source != null
+                ? contestants.Find(c => c.Body != null && source.IsChildOf(c.Body))
+                : null;
             int attackerTeam = attacker != null ? attacker.Team : ArenaDamageRules.NoTeam;
 
             hit.Amount = ArenaDamageRules.Resolve(hit.Amount, attackerTeam, target.Team,
-                                                  attacker == target.Identity,
+                                                  attacker == target,
                                                   state.Value.Phase == ArenaPhase.Fighting,
                                                   damageScale, maxHitDamage);
         }

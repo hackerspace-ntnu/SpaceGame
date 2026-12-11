@@ -47,6 +47,9 @@ namespace SpaceGame.Core.Lobbies
                 data[LobbyKeys.TeamSize] = Member(LobbyData.Invariant(versus.TeamSize));
             }
 
+            if (versus.IsArena)
+                data[LobbyKeys.ArenaMode] = Public(LobbyData.Invariant((int)versus.ArenaMode));
+
             return new CreateLobbyOptions
             {
                 IsPrivate = isPrivate,

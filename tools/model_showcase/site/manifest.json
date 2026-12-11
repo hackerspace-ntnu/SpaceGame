@@ -1,0 +1,114 @@
+{
+  "player": {
+    "name": "Astronaut",
+    "role": "In-game player",
+    "file": "models/astronaut.glb",
+    "source": "Assets/Game/Art/Models/_Source~/models/characters/astronaut/astronaut.blend",
+    "build": "tools/model_showcase/export_player.py"
+  },
+  "concepts": [
+    {
+      "id": "frost-lance",
+      "name": "Frost Lance",
+      "kind": "Artifact",
+      "status": "Concept",
+      "scene": "frost-lance",
+      "holdSize": 1.0,
+      "summary": "Charge-and-release ice bolts. Three chill stacks lock the target in a freeze bubble; hit the bubble to shatter it.",
+      "models": [
+        {
+          "id": "frost_lance",
+          "name": "Frost Lance",
+          "file": "models/frost_lance.glb",
+          "build": "tools/model_showcase/concepts/build_frost_lance.py"
+        },
+        {
+          "id": "frost_bubble",
+          "name": "Freeze bubble",
+          "file": "models/frost_bubble.glb",
+          "build": "tools/model_showcase/concepts/build_frost_bubble.py"
+        }
+      ]
+    },
+    {
+      "id": "ridge-talons",
+      "name": "Ridge Talons",
+      "kind": "Gear",
+      "status": "Concept",
+      "scene": "ridge-talons",
+      "holdSize": 0.62,
+      "summary": "A pair of hooked climbing daggers. Each swing bites the rock with a green flare; hand over hand they carry a player straight up a cliff and over the top.",
+      "models": [
+        {
+          "id": "ridge_talon",
+          "name": "Ridge Talon",
+          "file": "models/ridge_talon.glb",
+          "build": "tools/model_showcase/concepts/build_ridge_talon.py"
+        }
+      ]
+    },
+    {
+      "id": "levity-revolver",
+      "name": "Levity Revolver",
+      "kind": "Artifact",
+      "status": "Concept",
+      "scene": "levity-revolver",
+      "holdSize": 0.95,
+      "summary": "An anti-gravity revolver. Its soap-film bubble wraps the player it hits and floats them up for 10 seconds before it pops and drops them; 50 damage from anyone pops it early.",
+      "models": [
+        {
+          "id": "levity_revolver",
+          "name": "Levity Revolver",
+          "file": "models/levity_revolver.glb",
+          "build": "tools/model_showcase/concepts/build_levity_revolver.py"
+        },
+        {
+          "id": "levity_bubble",
+          "name": "Levity bubble",
+          "file": "models/levity_bubble.glb",
+          "build": "tools/model_showcase/concepts/build_levity_bubble.py"
+        }
+      ]
+    },
+    {
+      "id": "gyre",
+      "name": "Gyre",
+      "kind": "Artifact",
+      "status": "Concept",
+      "scene": "gyre",
+      "holdSize": 0.85,
+      "summary": "A light core in two free-spinning rings. Charging locks the rings square and fires a damaging beam, but slows the user's movement and aim to a crawl: high risk, high reward.",
+      "models": [
+        {
+          "id": "gyre_orb",
+          "name": "Gyre",
+          "file": "models/gyre_orb.glb",
+          "build": "tools/model_showcase/concepts/build_gyre_orb.py"
+        }
+      ]
+    },
+    {
+      "id": "conductor-bracer",
+      "name": "Conductor's Bracer",
+      "kind": "Gear",
+      "status": "Concept",
+      "scene": "conductor-bracer",
+      "holdSize": 0.39,
+      "summary": "Rune bands worn on the forearm. Arena hazards show outlined; look at a geyser within range and wake it at will, launching whoever stands on it.",
+      "models": [
+        {
+          "id": "conductor_bracer",
+          "name": "Conductor's Bracer",
+          "file": "models/conductor_bracer.glb",
+          "build": "tools/model_showcase/concepts/build_conductor_bracer.py"
+        },
+        {
+          "id": "geyser_vent",
+          "name": "Geyser vent",
+          "file": "models/geyser_vent.glb",
+          "build": "tools/model_showcase/concepts/build_geyser_vent.py"
+        }
+      ]
+    }
+  ]
+}

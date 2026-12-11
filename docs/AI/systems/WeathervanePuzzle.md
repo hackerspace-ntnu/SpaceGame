@@ -18,7 +18,7 @@ symptoms:
   - "the gust lifts me but I fall short of the plateau, or take fall damage landing on it"
   - "the ring is scrambled again after loading a save"
 reads_with: [SunShrine, InteractionSystem, Multiplayer, Persistence, PlayerCharacter, ArtPipeline]
-updated: 2026-10-28
+updated: 2026-12-08
 ---
 
 # Weathervane Puzzle
@@ -74,7 +74,7 @@ gust stays open, so nobody is stranded on top.
 | `reachRadius` / `sinkSpeed` | 34 m / 3.5 m/s | updraft — reach must pass the plateau's rim (~29 m) |
 | `quarterTurnSeconds` | 0.7 s | vane |
 
-**The crossing budget.** From the bob height (~59 m) to the plateau (~40 m) a rider sinking at 3.5 m/s has ~5.4 s of air, and ~26 m to cover from the column's edge to the rim. At the 6 m/s walk that is ~32 m: it lands with a few metres to spare. Lowering `liftHeight` or raising `sinkSpeed` eats that margin first.
+**The crossing budget.** From the bob height (~59 m) to the plateau (~40 m) a rider sinking at 3.5 m/s has ~5.4 s of air, and ~26 m to cover from the column's edge to the rim. At the 12 m/s walk (doubled 2026-12-08, [PlayerCharacter.md](PlayerCharacter.md)) that is ~65 m, so it lands with a wide margin. At the old 6 m/s walk it was ~32 m, a few metres to spare. If the crossing should feel tight again, shrink `liftHeight` or raise `sinkSpeed`. Lowering `liftHeight` or raising `sinkSpeed` eats that margin first.
 
 **Gust effects** (all under `Gust`, all in `gustEffects`, all but the streaks on [`WindGustPuff.mat`](Assets/Game/Art/Materials/Environment/WindGustPuff.mat), the textureless `SpaceGame/Effects/JetSmoke` shader): `GustBillows` (the mass: ~95/s big puffs rising 14–17 m/s, orbital swirl, a radial burst at end of life that mushrooms the top), `GustCrown` (slow puffs spreading outward on a horizontal Circle emitter at 57 m), `GustStreaks` (thin stretched wind lines spiralling on the outside), `GustDust` (puffs at the vent mouth).
 

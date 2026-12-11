@@ -3,6 +3,7 @@ using System.Globalization;
 using NUnit.Framework;
 using SpaceGame.Core.Lobbies;
 using SpaceGame.Gameplay;
+using SpaceGame.Gameplay.Arena;
 using Unity.Services.Lobbies;
 using Unity.Services.Lobbies.Models;
 
@@ -81,6 +82,27 @@ namespace SpaceGame.Tests
             Assert.AreEqual(LobbyKeys.ModeVersus, options.Data[LobbyKeys.Mode].Value);
             Assert.AreEqual("3", options.Data[LobbyKeys.TeamCount].Value);
             Assert.AreEqual("4", options.Data[LobbyKeys.TeamSize].Value);
+        }
+
+        [Test]
+        public void CreatingAnArenaLobbyStampsItsModeWhereTheBrowserCanReadIt()
+        {
+            CreateLobbyOptions options = LobbyOptions.Create(
+                false, "RELAY", "Pilot", 0, VersusSetup.Arena(2, ArenaMode.CaptureTheFlag));
+
+            Assert.AreEqual(DataObject.VisibilityOptions.Public, options.Data[LobbyKeys.ArenaMode].Visibility);
+            Assert.AreEqual(ArenaMode.CaptureTheFlag, LobbyTeams.ArenaModeOf(new Lobby(id: "l", data: options.Data)));
+        }
+
+        [Test]
+        public void AnArenaLobbyWithNoModeKeyPlaysElimination()
+        {
+            Lobby lobby = new(id: "l", data: new Dictionary<string, DataObject>
+            {
+                { LobbyKeys.Mode, new DataObject(DataObject.VisibilityOptions.Public, LobbyKeys.ModeArena) }
+            });
+
+            Assert.AreEqual(ArenaMode.Elimination, LobbyTeams.ArenaModeOf(lobby));
         }
 
         [Test]

@@ -53,6 +53,24 @@ namespace SpaceGame.Gameplay.Status
         /// <see cref="StasisStatus"/>.
         /// </summary>
         Stasis = 8,
+
+        /// <summary>
+        /// Chilled by Frost Lance bolts: slower for a few seconds, more so with a second stack. The
+        /// magnitude is the stack count — see <see cref="ChilledStatus"/>.
+        /// </summary>
+        Chilled = 9,
+
+        /// <summary>
+        /// Locked in a frost bubble by a third chill: helpless and standing, until it thaws or a hit
+        /// shatters it — see <see cref="IceLockedStatus"/>.
+        /// </summary>
+        IceLocked = 10,
+
+        /// <summary>
+        /// Wrapped in a Gravity Revolver bubble and floating up, until it pops on its own clock or
+        /// takes enough damage to burst — see <see cref="FloatingStatus"/>.
+        /// </summary>
+        Floating = 11,
     }
 
     /// <summary>
@@ -68,6 +86,6 @@ namespace SpaceGame.Gameplay.Status
         /// hole in the numbering, this is the count that has to keep covering it, and a reflection
         /// call would quietly return the wrong one.
         /// </summary>
-        public const int Count = 9;
+        public const int Count = 12;
     }
 }

@@ -1,0 +1,63 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 49c36d67c1b34ecb9c9ead8e2605fd69, type: 3}
+  m_Name: NomadArenaDraft
+  m_EditorClassIdentifier: Assembly-CSharp::SpaceGame.Gameplay.Arena.ArenaDraftPool
+  entries:
+  - item: {fileID: 11400000, guid: 4c3ecf8e279975a4985ffafb2b2e4e95, type: 2}
+    title: Pellet Gun
+    blurb: Hitscan pellets. Steady damage at any range.
+    weight: 3
+  - item: {fileID: 11400000, guid: 0a253a69974fa4c9ab285facd212241c, type: 2}
+    title: Laser Staff
+    blurb: A three-second beam. Hold it on a target, then wait out the recharge.
+    weight: 3
+  - item: {fileID: 11400000, guid: 795483d4e5d72a0479f752de5cf26dad, type: 2}
+    title: Conjurer Staff
+    blurb: Marks a ring on the ground, then calls a bolt down into it.
+    weight: 3
+  - item: {fileID: 11400000, guid: d8687029645eadc48aac1213f4448f06, type: 2}
+    title: Lightning Spell
+    blurb: A bolt strikes the spot you aim at.
+    weight: 3
+  - item: {fileID: 11400000, guid: 72c853f10b8724ea2977ecbc35411df3, type: 2}
+    title: Flamethrower
+    blurb: A short cone of fire. What it touches keeps burning.
+    weight: 3
+  - item: {fileID: 11400000, guid: edfdd3da269b844978f8fe28d94478eb, type: 2}
+    title: Shock Harpoon
+    blurb: A harpoon on a wire. Whoever it bites goes down shocked.
+    weight: 3
+  - item: {fileID: 11400000, guid: 656fdb406700d4336946445c27efbba2, type: 2}
+    title: Dragon Bazooka
+    blurb: A corkscrewing rocket that bursts into whelps. Two good hits take a player.
+    weight: 1.5
+  - item: {fileID: 11400000, guid: d605743f174310540b335f13c8228851, type: 2}
+    title: Ball Lightning
+    blurb: Press to conjure and charge an orb, press again to launch it.
+    weight: 1.5
+  - item: {fileID: 11400000, guid: ccc386b9c7ec54710a7092abdf29c6fe, type: 2}
+    title: Storm Flask
+    blurb: Throw a storm cloud. It strikes the tallest thing under it, you included.
+    weight: 1.5
+  - item: {fileID: 11400000, guid: 8c681dba239b64a2bb05284dd50a53b0, type: 2}
+    title: Net Gun
+    blurb: Fires a net that snares whoever it lands on.
+    weight: 2
+  - item: {fileID: 11400000, guid: 80fc5802176e94e75bcc95e24616cdf1, type: 2}
+    title: Jumping Rod
+    blurb: A pogo stick. Time your landings to bounce over cover.
+    weight: 2
+  - item: {fileID: 11400000, guid: d903465090fa37d4cb8a639608107afc, type: 2}
+    title: Anti-gravity Potion
+    blurb: Drink to float for about five seconds, over walls and out of trouble.
+    weight: 2

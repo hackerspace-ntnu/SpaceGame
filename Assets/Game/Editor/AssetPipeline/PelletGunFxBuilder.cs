@@ -453,7 +453,7 @@ namespace SpaceGame.EditorTools
             return ps;
         }
 
-        private static void Burst(ParticleSystem ps, short count)
+        public static void Burst(ParticleSystem ps, short count)
         {
             var emission = ps.emission;
             emission.enabled = true;
@@ -461,7 +461,7 @@ namespace SpaceGame.EditorTools
             emission.SetBursts(new[] { new ParticleSystem.Burst(0f, count) });
         }
 
-        private static void Cone(ParticleSystem ps, float angle, float radius)
+        public static void Cone(ParticleSystem ps, float angle, float radius)
         {
             var shape = ps.shape;
             shape.enabled = true;

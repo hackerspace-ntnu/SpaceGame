@@ -41,18 +41,23 @@ namespace SpaceGame.Core.Lobbies
         public readonly int TeamCount;
         public readonly int TeamSize;
 
-        public VersusSetup(int teamCount, int teamSize) : this(teamCount, teamSize, arena: false) { }
+        /// <summary>What takes a round. Only meaningful when <see cref="IsArena"/>.</summary>
+        public readonly ArenaMode ArenaMode;
 
-        private VersusSetup(int teamCount, int teamSize, bool arena)
+        public VersusSetup(int teamCount, int teamSize) : this(teamCount, teamSize, arena: false, default) { }
+
+        private VersusSetup(int teamCount, int teamSize, bool arena, ArenaMode arenaMode)
         {
             TeamCount = VersusRules.ClampTeams(teamCount, teamSize);
             TeamSize = VersusRules.ClampTeamSize(teamSize, TeamCount);
             IsVersus = true;
             IsArena = arena;
+            ArenaMode = arenaMode;
         }
 
-        /// <summary>An arena lobby of two teams of <paramref name="teamSize"/>.</summary>
-        public static VersusSetup Arena(int teamSize) => new(ArenaRules.TeamCount, teamSize, arena: true);
+        /// <summary>An arena lobby of two teams of <paramref name="teamSize"/>, playing <paramref name="mode"/>.</summary>
+        public static VersusSetup Arena(int teamSize, ArenaMode mode) =>
+            new(ArenaRules.TeamCount, teamSize, arena: true, mode);
 
         /// <summary>The <see cref="LobbyKeys.Mode"/> value this setup is advertised under.</summary>
         public string Mode => IsArena ? LobbyKeys.ModeArena : IsVersus ? LobbyKeys.ModeVersus : LobbyKeys.ModeStory;

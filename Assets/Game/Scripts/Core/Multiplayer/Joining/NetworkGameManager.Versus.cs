@@ -12,6 +12,7 @@ using Unity.Services.Lobbies.Models;
 using SpaceGame.Characters;
 using SpaceGame.Core.Lobbies;
 using SpaceGame.Gameplay;
+using SpaceGame.Gameplay.Arena;
 using SpaceGame.Gameplay.Arrival;
 
 namespace SpaceGame.Core
@@ -42,6 +43,9 @@ namespace SpaceGame.Core
             // Existing, never Instance: asking this question in singleplayer must not conjure a
             // lobby session that then outlives every scene.
             Lobby lobby = LobbySession.Existing?.Current;
+
+            if (lobby != null && LobbyTeams.IsArena(lobby)) ArenaSession.Adopt(LobbyTeams.ArenaModeOf(lobby));
+            else ArenaSession.Clear();
 
             if (lobby == null || !LobbyTeams.IsVersus(lobby))
             {

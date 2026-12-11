@@ -104,6 +104,11 @@ namespace SpaceGame.Characters
         private float stanceT;
         private float appliedT = float.NaN;
 
+        // The gait bob riding on top of the stance's eye height, and what was last written of it.
+        // Same rule as the stance: nothing is written while the two agree.
+        private float eyeBob;
+        private float appliedBob = float.NaN;
+
         private float standingHeight;
         private float standingCenterY;
         private float standingEyeY;
@@ -131,6 +136,14 @@ namespace SpaceGame.Characters
 
         /// <summary>Owner side: hold the player crouched until released. Pair every true with a false.</summary>
         public void HoldCrouch(bool hold) => crouchHolds = Mathf.Max(0, crouchHolds + (hold ? 1 : -1));
+
+        /// <summary>
+        /// Owner side: lift (or drop, if negative) the eye by <paramref name="metres"/> on top of
+        /// the stance's own height. This component is the one writer of the eye's height, so a bob
+        /// goes through here rather than writing the camera itself — see
+        /// <see cref="PlayerGaitCamera"/>. Set 0 when done; at 0 nothing more is written.
+        /// </summary>
+        public void SetEyeBob(float metres) => eyeBob = metres;
 
         private void Awake()
         {
@@ -314,7 +327,8 @@ namespace SpaceGame.Characters
         }
 
         /// <summary>
-        /// Ease the body and the view towards the stance, and write neither once they agree.
+        /// Ease the body and the view towards the stance, and write neither once they agree. The
+        /// capsule moves only with the stance; the eye moves with the stance and the bob.
         /// </summary>
         private void ApplyStance(float deltaTime)
         {
@@ -324,10 +338,12 @@ namespace SpaceGame.Characters
                 ? target
                 : Mathf.MoveTowards(stanceT, target, deltaTime / stanceBlendTime);
 
-            if (stanceT == appliedT) return;
+            bool stanceMoved = stanceT != appliedT;
+            if (!stanceMoved && eyeBob == appliedBob) return;
             appliedT = stanceT;
+            appliedBob = eyeBob;
 
-            if (playerCollider != null)
+            if (stanceMoved && playerCollider != null)
             {
                 float height = Mathf.Lerp(standingHeight, CrouchedHeight, stanceT);
 
@@ -344,7 +360,7 @@ namespace SpaceGame.Characters
             if (eye != null)
             {
                 Vector3 local = eye.localPosition;
-                local.y = standingEyeY - crouchEyeDrop * stanceT;
+                local.y = standingEyeY - crouchEyeDrop * stanceT + eyeBob;
                 eye.localPosition = local;
             }
         }
@@ -423,6 +439,8 @@ namespace SpaceGame.Characters
             winded = false;
             stanceT = 0f;
             appliedT = float.NaN;
+            eyeBob = 0f;
+            appliedBob = float.NaN;
             ApplyStance(0f);
         }
     }

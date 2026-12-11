@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Model Showcase</title>
+<meta name="claude:search" content="A 3D showcase of concept models for a low-poly space game, viewed in the browser with three.js. Pick a concept to see it in action on the game's own player model, with animated effects for every state, or inspect each model alone on a turntable with wireframe and triangle counts. Concepts include the Frost Lance ice gun and its freeze bubble, a pair of climbing daggers, an anti-gravity revolver whose soap bubble floats a player away, a ring-locked light orb that fires a beam, and a rune bracer that wakes arena geysers. A model viewer, asset gallery or VFX test range.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE   a working tool for the team: calm frame, the model is the loud part
+   IDEA    an outfitter's model bay: a lit stage on desert sand, a rack of concepts beside it
+   PICTURE the live three.js stage, filling most of the first screen
+   COLOUR  sand-paper ground and dark ink, ice cyan only for what is live or selected
+   TYPE    Barlow Condensed headings + Barlow text
+   LAYOUT  laptop: concept rack left, stage right with tabs and state buttons under it; phone: stage, tabs, buttons, rack */
+:root{color-scheme:light dark;--bg:light-dark(#f1e7d6,#17140f);--ink:light-dark(#231d18,#f1e7d6);--panel:light-dark(#fffaf1,#221d17);--line:light-dark(#d6c6a9,#3d352b);--muted:light-dark(#6b5d4d,#b9aa95);--ice:light-dark(#08739e,#8fe1ff);--live:#a8ecff;--live-ink:#0f2a36}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:700;line-height:1.05;letter-spacing:-.01em;margin:0}
+h1{font-size:clamp(32px,4.4vw,46px)}
+h2{font-size:24px;margin-bottom:10px}
+h3{font-size:18px;margin-bottom:6px}
+.wrap{max-width:1480px;margin:0 auto;padding:0 max(3vw,16px)}
+header.wrap{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:10px 24px;padding-top:22px;padding-bottom:16px}
+.lede{margin:4px 0 0;color:var(--muted);max-width:66ch}
+.shell{display:grid;grid-template-columns:minmax(0,270px) minmax(0,1fr);gap:20px;align-items:start}
+.rack{display:grid;gap:10px}
+.rack h2{font-size:18px;color:var(--muted);margin:0 0 2px}
+.card{font:inherit;color:inherit;text-align:left;background:var(--panel);border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;cursor:pointer;display:grid;gap:2px;min-height:44px;width:100%}
+.card b{font-family:"Barlow Condensed",sans-serif;font-size:22px;font-weight:700}
+.card span{font-size:14px;color:var(--muted)}
+.card[aria-current=true]{border-color:var(--ice);box-shadow:inset 0 0 0 1.5px var(--ice)}
+.card:focus-visible,.btn:focus-visible,.tab:focus-visible{outline:3px solid var(--ice);outline-offset:2px}
+.add{border-style:dashed;cursor:default}
+.stage{display:grid;gap:12px}
+.view{position:relative;aspect-ratio:16/9;min-height:320px;max-height:74vh;width:100%;border-radius:16px;overflow:hidden;background:#d9b98a;border:1.5px solid var(--line);touch-action:none}
+.view canvas{display:block;width:100%;height:100%}
+.view:focus-visible{outline:3px solid var(--ice);outline-offset:2px}
+.over{position:absolute;pointer-events:none}
+.hud{top:12px;left:12px;display:flex;flex-wrap:wrap;gap:6px;max-width:calc(100% - 24px)}
+.chip{font:600 14px Barlow,sans-serif;background:rgba(22,18,14,.72);color:#f6efe2;border-radius:999px;padding:4px 11px;white-space:nowrap}
+.chip b{color:#a8ecff;font-weight:600}
+.hint{bottom:10px;left:12px;font-size:13px;color:#2b2016;background:rgba(255,248,236,.78);border-radius:8px;padding:3px 9px}
+.flash{inset:0;background:#e9fbff;opacity:0}
+.tag{display:flex;flex-direction:column;align-items:center;gap:3px;transform:translate(-50%,-100%)}
+.tag .row{display:flex;gap:5px}
+.tag i{width:13px;height:13px;transform:rotate(45deg);border:2px solid #10364a;background:rgba(16,54,74,.25);border-radius:2px}
+.tag i.on{background:#a8ecff}
+.tag span{font:700 15px "Barlow Condensed",sans-serif;color:#fff;text-shadow:0 1px 2px #10364a,0 0 6px #10364a;white-space:nowrap}
+.hp{width:96px;height:9px;border-radius:5px;background:rgba(22,18,14,.7);border:1.5px solid rgba(255,255,255,.75);overflow:hidden}
+.hp b{display:block;height:100%;width:100%;background:#c79bff;transition:width .12s}
+.floaters{inset:0;overflow:hidden}
+.floaters span{position:absolute;transform:translate(-50%,-50%);font:700 20px "Barlow Condensed",sans-serif;color:#fff;text-shadow:0 1px 2px #000,0 0 8px rgba(0,0,0,.6);white-space:nowrap}
+.loading{inset:0;display:grid;place-content:center;gap:10px;background:rgba(241,231,214,.92);color:#231d18;text-align:center;font-weight:600}
+.bar{width:min(320px,70vw);height:10px;border-radius:6px;background:#d6c6a9;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:#08739e}
+.tabs{display:flex;flex-wrap:wrap;gap:6px}
+.tab{font:600 15px Barlow,sans-serif;color:var(--ink);background:transparent;border:1.5px solid var(--line);border-radius:999px;padding:8px 16px;min-height:44px;cursor:pointer}
+.tab[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.panel{background:var(--panel);border:1.5px solid var(--line);border-radius:14px;padding:14px 16px}
+.groups{display:grid;gap:12px}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.btn{font:600 15px/1.2 Barlow,sans-serif;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:8px 13px;min-height:44px;cursor:pointer;text-align:left;display:inline-flex;flex-direction:column;justify-content:center}
+.btn small{font-weight:400;font-size:13px;color:var(--muted)}
+.btn:hover{border-color:var(--ice)}
+.btn.live{background:var(--live);color:var(--live-ink);border-color:var(--live)}
+.btn.live small{color:#2c4b58}
+.btn.hold{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn.hold small{color:inherit;opacity:.75}
+.tog{flex-direction:row;align-items:center;gap:8px}
+.tog[aria-pressed=true]{background:var(--live);color:var(--live-ink);border-color:var(--live)}
+.lower{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:20px;padding-top:20px;padding-bottom:40px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;font-weight:600;color:var(--muted)}
+td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+code{font:13px/1.5 ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
+pre{margin:6px 0 0;padding:10px 12px;background:var(--bg);border:1px solid var(--line);border-radius:8px;overflow-x:auto}
+ol{margin:0;padding-left:20px}
+ol li+li{margin-top:8px}
+.copy{float:right;font:600 13px Barlow,sans-serif;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:6px;padding:2px 9px;cursor:pointer;min-height:28px}
+.note{font-size:14px;color:var(--muted);margin:10px 0 0}
+@media(max-width:960px){.shell{grid-template-columns:minmax(0,1fr)}.rack{order:2;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}.rack h2{grid-column:1/-1}.lower{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.view{aspect-ratio:4/5;max-height:70vh}.btn{flex:1 1 140px}table{font-size:13px}th,td{padding:6px 4px}}
+</style>
+</head>
+<body>
+<header class="wrap">
+  <div>
+    <h1>Model showcase</h1>
+    <p class="lede">Concept models built from the game's own parts library and palette, shown in action on the in-game player before anything goes into Unity.</p>
+  </div>
+</header>
+
+<div class="wrap shell">
+  <nav class="rack" aria-label="Concepts">
+    <h2>Concepts</h2>
+    <div id="rack" style="display:contents"></div>
+    <div class="card add" aria-hidden="true"><b style="font-size:18px">Next concept</b><span>Add a build script and a manifest entry: see "Adding a concept" below.</span></div>
+  </nav>
+
+  <main class="stage">
+    <div class="view" id="view" tabindex="0" aria-label="3D stage. Drag to orbit, scroll to zoom. Space uses the concept on show.">
+      <div class="over hud" id="hud"></div>
+      <div class="over tag" id="tag" hidden><span id="tagLabel"></span><div class="row" id="tagPips"><i></i><i></i><i></i></div><div class="hp" id="tagBar"><b></b></div></div>
+      <div class="over floaters" id="floaters"></div>
+      <div class="over flash" id="flash"></div>
+      <div class="over hint" id="hint">Drag to orbit, scroll to zoom</div>
+      <div class="over loading" id="loading"><div id="loadText">Loading models</div><div class="bar"><i id="loadBar"></i></div></div>
+    </div>
+    <div class="tabs" role="tablist" id="tabs"></div>
+    <div class="panel groups" id="controls"></div>
+  </main>
+</div>
+
+<section class="wrap lower">
+  <div class="panel">
+    <h2 id="modelsTitle">Models</h2>
+    <div class="scroll"><table><thead><tr><th>Model</th><th class="n">Triangles</th><th class="n">Parts</th><th class="n">Size (m)</th><th>Built by</th></tr></thead><tbody id="modelRows"></tbody></table></div>
+    <p class="note" id="modelNote"></p>
+  </div>
+  <div class="panel">
+    <h2>Adding a concept</h2>
+    <ol>
+      <li>Write <code>tools/model_showcase/concepts/build_&lt;name&gt;.py</code> with <code>_buildlib.Part</code> and palette materials; end it with <code>finish("&lt;name&gt;")</code>. Name animated parts <code>Mesh_&lt;Model&gt;_&lt;Part&gt;</code> and give them their own pivot.</li>
+      <li>Build it headless, which writes the concept <code>.blend</code> and <code>site/models/&lt;name&gt;.glb</code>:
+        <pre><button class="copy" data-copy="cmdBuild">Copy</button><code id="cmdBuild">"C:/Program Files/Blender Foundation/Blender 5.1/blender.exe" -b --python tools/model_showcase/concepts/build_&lt;name&gt;.py</code></pre></li>
+      <li>Add it to <code>site/manifest.json</code>. With <code>"scene": "turntable"</code> it shows on the stage at once; an artifact with effects gets its own <code>scene-&lt;id&gt;.js</code>, like the Frost Lance, built from the shared helpers in <code>site/kit.js</code> (mounting a model in the hand, posing a clip, shock rings, timelines) and loaded by a <code>&lt;script&gt;</code> tag at the end of <code>index.html</code>.</li>
+      <li>Re-export the player only when its model or clips change:
+        <pre><button class="copy" data-copy="cmdPlayer">Copy</button><code id="cmdPlayer">"C:/Program Files/Blender Foundation/Blender 5.1/blender.exe" -b Assets/Game/Art/Models/_Source~/models/characters/astronaut/astronaut.blend --python tools/model_showcase/export_player.py</code></pre></li>
+    </ol>
+  </div>
+</section>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/loaders/GLTFLoader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/utils/SkeletonUtils.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/shaders/CopyShader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/shaders/LuminosityHighPassShader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/shaders/GammaCorrectionShader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/postprocessing/Pass.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/postprocessing/EffectComposer.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/postprocessing/RenderPass.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/postprocessing/ShaderPass.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/postprocessing/UnrealBloomPass.js"></script>
+<script src="showcase.js"></script>
+<script src="kit.js"></script>
+<script src="scene-frost-lance.js"></script>
+<script src="scene-ridge-talons.js"></script>
+<script src="scene-levity-revolver.js"></script>
+<script src="scene-gyre.js"></script>
+<script src="scene-conductor-bracer.js"></script>
+<script>Showcase.boot()</script>
+</body>
+</html>

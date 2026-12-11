@@ -260,7 +260,9 @@ the symptom once you have the answer — see [CONTRIBUTING.md](CONTRIBUTING.md).
 | a hand-made decoration part reappears on an outpost at a distance, or disappears up close | [LevelOfDetail](systems/LevelOfDetail.md) |
 | a hard dive into a cliff does almost no damage while a gentle landing hurts | [Ornithopter](systems/Ornithopter.md) |
 | a headless test run writes ABORTED=dirty-scene right after a Strider builder ran | [Striders](systems/Striders.md) |
+| a held item is invisible on the forearm: it is inside the suit sleeve | [ModelShowcase](systems/ModelShowcase.md) |
 | a held item is nowhere in the first-person view, and in third person it hangs out of the fist to below the knee and through the thigh | [Inventory](systems/Inventory.md) |
+| a held model is buried in the wall or points back at the body during the climb | [ModelShowcase](systems/ModelShowcase.md) |
 | a held spray spreads a flat carpet instead of piling foam up | [FoamGun](systems/FoamGun.md) |
 | a held trigger builds a narrow column leaning back towards the player | [FoamGun](systems/FoamGun.md) |
 | a hint or seat prompt stopped appearing during the crash landing | [Visor](systems/Visor.md) |
@@ -313,6 +315,7 @@ the symptom once you have the answer — see [CONTRIBUTING.md](CONTRIBUTING.md).
 | a lump hangs in mid-air off the edge of a ledge | [FoamGun](systems/FoamGun.md) |
 | a lump is laid on the player's own body or on the machine they are riding | [FoamGun](systems/FoamGun.md) |
 | a lump of foam is faceted and looks like a low-poly rock | [FoamGun](systems/FoamGun.md) |
+| a magazine gun's glow lights every material on the mesh instead of just the glowing parts | [Artifacts](systems/Artifacts.md) |
 | a mass swells up at the far wall before the spray reaches it | [FoamGun](systems/FoamGun.md) |
 | a melee NPC stops dead, winds up and swings so slowly it never hits me | [AgentSystem](systems/AgentSystem.md) |
 | a menu choice drops me back on the main menu instead of opening the page it names | [UI](systems/UI.md) |
@@ -541,6 +544,7 @@ the symptom once you have the answer — see [CONTRIBUTING.md](CONTRIBUTING.md).
 | a settlement's spawner logs Spawn called on a client and nothing appears | [AgentSystem](systems/AgentSystem.md) |
 | a shader compiles clean, reports isSupported and zero messages, and still draws as the magenta error shader | [StormFlask](systems/StormFlask.md) |
 | a shocked body shows no X-ray or skeleton, or stays invisible after the shock | [Artifacts](systems/Artifacts.md) |
+| a shot leaves from the hip although the arm then raises to aim | [ModelShowcase](systems/ModelShowcase.md) |
 | a side quest is gone after loading the world | [Objectives](systems/Objectives.md) |
 | a side quest never starts when I walk into the settlement | [Objectives](systems/Objectives.md) |
 | a side quest starts on the host but a client never sees it | [Objectives](systems/Objectives.md) |
@@ -1017,6 +1021,7 @@ the symptom once you have the answer — see [CONTRIBUTING.md](CONTRIBUTING.md).
 | I cannot tell two salvaged modules apart without picking one up | [PlayerShip](systems/PlayerShip.md) |
 | I cannot walk up the colony stairs, the last step is a metre off the ground | [ColonyInterior](systems/ColonyInterior.md) |
 | I cannot walk while I hold the hand cog | [Workshop](systems/Workshop.md) |
+| I changed a default on ArenaFlag and the arena ignores it | [Arena](systems/Arena.md) |
 | I click the lash rail and a gauntlet gets the click instead | [BodyEquipment](systems/BodyEquipment.md) |
 | I crawl through a hatch and end up back outside, or deeper inside | [DuneBarge](systems/DuneBarge.md) |
 | I died during the witch's monologue, stuck in the dialogue while things attacked me | [SpriteHamletQuest](systems/SpriteHamletQuest.md) |
@@ -1047,7 +1052,9 @@ the symptom once you have the answer — see [CONTRIBUTING.md](CONTRIBUTING.md).
 | I never see Sky fliers flying in formation | [SkyTribe](systems/SkyTribe.md) |
 | I painted rocks with Paint Details and nothing appears | [Rocks](systems/Rocks.md) |
 | I painted the grass layer and nothing grows | [Grass](systems/Grass.md) |
+| I picked a card but the artifact never reached my hotbar | [Arena](systems/Arena.md) |
 | I picked a weapon up in the arena with a full hotbar and nothing happened | [Arena](systems/Arena.md) |
+| I picked capture the flag but the arena plays elimination | [Arena](systems/Arena.md) |
 | I put a gear on a peg and it does not turn | [GearDoor](systems/GearDoor.md) |
 | I put every wild esko in the corral and the quest does not finish | [Ranch](systems/Ranch.md) |
 | I put my backpack down inside the ship and ended up under the ship | [Backpack](systems/Backpack.md) |
@@ -1073,6 +1080,7 @@ the symptom once you have the answer — see [CONTRIBUTING.md](CONTRIBUTING.md).
 | I take fall damage on every landing | [Jetpack](systems/Jetpack.md) |
 | I walk into a house and nobody is ever there | [HouseVisits](systems/HouseVisits.md) |
 | I want to add a new sound and cannot find where to author the FMOD event | [audio](systems/audio.md) |
+| I'm alone in the arena and nobody fights me / there is no NPC on the other team | [Arena](systems/Arena.md) |
 | in a disposable session the oxygen plant is never thrown out and the oxygen quest step never comes | [GameModes](systems/GameModes.md) |
 | interaction dies silently on the client while the host works fine | [InteractionSystem](systems/InteractionSystem.md) |
 | InvalidOperationException: This can only be used during play mode (EditorSceneManager.NewScene) | [BottledSingularity](systems/BottledSingularity.md) |
@@ -1117,6 +1125,7 @@ the symptom once you have the answer — see [CONTRIBUTING.md](CONTRIBUTING.md).
 | my arrow or spinner glyph renders as nothing | [UI](systems/UI.md) |
 | my asmdef cannot see PlayerController / GameServices / NetMessaging | [CoreServices](systems/CoreServices.md) |
 | my component is a bag of nulls in the test because Awake never ran | [Testing](systems/Testing.md) |
+| my drafted artifact dropped on the floor when I died | [Arena](systems/Arena.md) |
 | my feet are buried through the deck when seated in a chair | [PlayerShip](systems/PlayerShip.md) |
 | my forearms are bare — no bracer at all, on any player | [BodyEquipment](systems/BodyEquipment.md) |
 | my gun fires when I pull the crane's grab lever | [WorkshopCrane](systems/WorkshopCrane.md) |
@@ -1134,6 +1143,7 @@ the symptom once you have the answer — see [CONTRIBUTING.md](CONTRIBUTING.md).
 | my teammate's shots do nothing to me in the arena | [Arena](systems/Arena.md) |
 | my worn gear is flung off my body when I die | [Combat](systems/Combat.md) |
 | Newtonsoft stack-overflows saving a storm | [Environment](systems/Environment.md) |
+| no artifact cards before the arena round / it goes straight to the countdown | [Arena](systems/Arena.md) |
 | No baked site catalog on the world's streaming config, so the transmitter has no towns to hear | [ShipSignal](systems/ShipSignal.md) |
 | no band ever leaves a settlement and the console is clean | [Expeditions](systems/Expeditions.md) |
 | no bone 'Jaw' on Drifter_RaxyClassic when a garment is put on | [HandTools](systems/HandTools.md) |
@@ -1195,6 +1205,7 @@ the symptom once you have the answer — see [CONTRIBUTING.md](CONTRIBUTING.md).
 | paint lands somewhere the stream of droplets was never seen to go | [Portals](systems/Portals.md) |
 | painted rocks appear twice, once as plain grey prefabs | [Rocks](systems/Rocks.md) |
 | painting a Ground_ layer in gameScene shows no change on the terrain and grows no grass | [Grass](systems/Grass.md) |
+| palette glass renders near-black in the showcase but clear in Blender | [ModelShowcase](systems/ModelShowcase.md) |
 | palette_preview.py --check fails after a look was retuned | [LookLab](systems/LookLab.md) |
 | part of my backpack rig sits in the wrong place after I put the pack back on | [BodyEquipment](systems/BodyEquipment.md) |
 | particles in the spray look like flying discs or lenses seen edge-on | [FoamGun](systems/FoamGun.md) |
@@ -1368,7 +1379,9 @@ the symptom once you have the answer — see [CONTRIBUTING.md](CONTRIBUTING.md).
 | the animals in a settlement pen walk out through the fence, or stay in when the gate is open | [ArtPipeline](systems/ArtPipeline.md) |
 | the aperture's edge and its halo wobble out of phase with one another | [Portals](systems/Portals.md) |
 | the arena logs no ObjectiveDirector / no BountyBoard | [Arena](systems/Arena.md) |
-| the arena never starts a round and just says waiting for both teams | [Arena](systems/Arena.md) |
+| the arena never starts a round and just says waiting for players | [Arena](systems/Arena.md) |
+| the arena NPC runs about and shoots during the draft or the countdown | [Arena](systems/Arena.md) |
+| the arena NPC stands at its spawn and never moves | [Arena](systems/Arena.md) |
 | the arena's cliffs are gone after regenerating the terrain | [Arena](systems/Arena.md) |
 | the arm holding the torch drops whenever I pick something up | [Flashlight](systems/Flashlight.md) |
 | the arm stays up after the torch is switched off | [Flashlight](systems/Flashlight.md) |
@@ -1381,6 +1394,7 @@ the symptom once you have the answer — see [CONTRIBUTING.md](CONTRIBUTING.md).
 | the arrival log says the ship landed cleanly but it is visibly hanging in the sky | [PlayerShip](systems/PlayerShip.md) |
 | the arrival logs that the heightmap and the colliders disagree about the ground under the ship | [PlayerShip](systems/PlayerShip.md) |
 | the arrival sits on a black screen and never plays | [Cutscenes](systems/Cutscenes.md) |
+| the artifact I picked is gone after I died / next round | [Arena](systems/Arena.md) |
 | the audit says a settlement spot is off-mesh or unreachable from the walkable heart | [NavMeshSystem](systems/NavMeshSystem.md) |
 | the back placeholder is edge-on, lying flat, or sits below the shoulders | [BodyEquipment](systems/BodyEquipment.md) |
 | the back slot is clickable all over my body instead of on the pack's bars | [BodyEquipment](systems/BodyEquipment.md) |
@@ -1438,6 +1452,8 @@ the symptom once you have the answer — see [CONTRIBUTING.md](CONTRIBUTING.md).
 | the cinched lasso loop is a 0.45 m circle floating round the player's helmet | [Lasso](systems/Lasso.md) |
 | the city stopped on a steep slope, or its crew stepped off onto a cliff | [Striders](systems/Striders.md) |
 | the city's crab outriders turned into monowheels | [Striders](systems/Striders.md) |
+| the cliff (any vertex-coloured mesh) looks washed out next to the palette models | [ModelShowcase](systems/ModelShowcase.md) |
+| the climbing body rises, then snaps back down at the end of every loop | [ModelShowcase](systems/ModelShowcase.md) |
 | the clothes show a noise pattern in game | [CharacterClothes](systems/CharacterClothes.md) |
 | the cloud's underside is as bright as its top | [StormFlask](systems/StormFlask.md) |
 | the collar is drawn in one place and the rope goes taut against another | [Lasso](systems/Lasso.md) |
@@ -1507,6 +1523,7 @@ the symptom once you have the answer — see [CONTRIBUTING.md](CONTRIBUTING.md).
 | the distant Strider city and its dust vanish while I ride a vehicle | [VehicleDust](systems/VehicleDust.md) |
 | the door opens for the host and stays shut for clients | [InteractionSystem](systems/InteractionSystem.md) |
 | the double monowheels never ride with the city, or one monowheel kind is rare in war parties | [Striders](systems/Striders.md) |
+| the draft card shows LIGHTNINGSPELL or GUN as its name | [Arena](systems/Arena.md) |
 | the dragging is awful: the oxygen plant trails behind me very slowly | [Lifting](systems/Lifting.md) |
 | the dune barge drives but its tracks and wheels stand still | [TrackBelts](systems/TrackBelts.md) |
 | the dune barge export fails with 'no room for the player's body | [DuneBarge](systems/DuneBarge.md) |
@@ -1543,6 +1560,8 @@ the symptom once you have the answer — see [CONTRIBUTING.md](CONTRIBUTING.md).
 | the first objective completes before I have pressed any keys | [CrashSiteQuest](systems/CrashSiteQuest.md) |
 | the first objective completes on its own while the ship is still falling | [CrashSiteQuest](systems/CrashSiteQuest.md) |
 | the first-person camera creeps forward out of the helmet as I look at my feet | [PlayerCharacter](systems/PlayerCharacter.md) |
+| the flag floats where a player died in mid-air | [Arena](systems/Arena.md) |
+| the flag vanished when its carrier died | [Arena](systems/Arena.md) |
 | the flame grows back up into the fuel tank | [Jetpack](systems/Jetpack.md) |
 | the flame is a few dim specks and the console is clean | [Flamethrower](systems/Flamethrower.md) |
 | the flame is a tiny stub at part throttle | [Jetpack](systems/Jetpack.md) |
@@ -1570,6 +1589,7 @@ the symptom once you have the answer — see [CONTRIBUTING.md](CONTRIBUTING.md).
 | the folded worn wing lies flat across the back instead of standing on edge | [Ornithopter](systems/Ornithopter.md) |
 | the formation of flyers is low and lands; it should be high up in the sky like a flock of geese | [SkyTribe](systems/SkyTribe.md) |
 | the fourth item of an old save is gone after loading | [BodyEquipment](systems/BodyEquipment.md) |
+| the freeze bubble is dull grey on its own tab but icy in the action scene | [ModelShowcase](systems/ModelShowcase.md) |
 | the gadget works for the host but does nothing for a client | [Artifacts](systems/Artifacts.md) |
 | the game is frozen behind a free cursor with no menu on screen | [Diagnostics](systems/Diagnostics.md) |
 | the game is laggy with five or six players but fine with two | [Multiplayer](systems/Multiplayer.md) |
@@ -1599,6 +1619,7 @@ the symptom once you have the answer — see [CONTRIBUTING.md](CONTRIBUTING.md).
 | the gears on the hoist or on the gear wall swing round through the room instead of turning in place | [Workshop](systems/Workshop.md) |
 | the ghost cells stay red and the item refuses to drop anywhere on the pack | [Backpack](systems/Backpack.md) |
 | the ghost on my arm is a flat solid colour with no see-through edge | [BodyEquipment](systems/BodyEquipment.md) |
+| the GLBs are missing from the published artifact: publish_files refuses .glb | [ModelShowcase](systems/ModelShowcase.md) |
 | the glide sinks so fast there is no time to aim it anywhere | [Wingsuit](systems/Wingsuit.md) |
 | the Glintback cannot be petted even though it took my gifts | [Glintback](systems/Glintback.md) |
 | the grab lever says: Nothing under the hook to take hold of | [WorkshopCrane](systems/WorkshopCrane.md) |
@@ -1772,6 +1793,7 @@ the symptom once you have the answer — see [CONTRIBUTING.md](CONTRIBUTING.md).
 | the parked ship stands half a metre off its own skirts with nothing under it | [PlayerShip](systems/PlayerShip.md) |
 | the passengers of a shot-down sky transport appear by a landing site hundreds of metres away | [SkyTribe](systems/SkyTribe.md) |
 | the passengers of a shot-down sky transport appear by a landing site hundreds of metres away | [Vehicles](systems/Vehicles.md) |
+| the pedestals stand in the arena in elimination | [Arena](systems/Arena.md) |
 | the performance overlay shows CPU — GPU — in a build | [UI](systems/UI.md) |
 | the pet prompt appears everywhere on the animal instead of only on its head | [AgentSystem](systems/AgentSystem.md) |
 | the pet prompt never appears no matter where I aim at the creature | [AgentSystem](systems/AgentSystem.md) |
@@ -1930,12 +1952,15 @@ the symptom once you have the answer — see [CONTRIBUTING.md](CONTRIBUTING.md).
 | the ship lands a couple of metres in the air when an NPC or a mount is standing near the impact site | [PlayerShip](systems/PlayerShip.md) |
 | the ship lands buried in terrain or strands the crew in the air | [PlayerShip](systems/PlayerShip.md) |
 | the ship levels out just before it lands instead of crashing into the ground | [PlayerShip](systems/PlayerShip.md) |
+| the ship part fills my screen when I pick it up | [Arena](systems/Arena.md) |
 | the ship says airworthy with the burnt-out transmitter still in the cradle | [ShipTransmitterFire](systems/ShipTransmitterFire.md) |
 | the ship will not move at all as soon as a second player is aboard | [PlayerShip](systems/PlayerShip.md) |
 | the ship's gear wall got smaller when I resized the backpack | [Backpack](systems/Backpack.md) |
 | the ship's gear wall holds the same stores however many players landed in it | [Backpack](systems/Backpack.md) |
 | the ship's gear wall punches through the roof of the aft room, or hangs out through the hull | [Backpack](systems/Backpack.md) |
 | the shock harpoon bites a body and nothing crackles, or the body never falls | [Artifacts](systems/Artifacts.md) |
+| the shooter charges with the gun at its hip or pointing at the camera, not the target | [ModelShowcase](systems/ModelShowcase.md) |
+| the showcase coils, vials or crystal do not glow although their material is Mat_Emissive_* | [ModelShowcase](systems/ModelShowcase.md) |
 | the shrine plaza shows old board kiosks inside its notice boards after a re-export | [ArtPipeline](systems/ArtPipeline.md) |
 | the shrine's sand skirt and entrance stairs are buried in the ground | [SunShrine](systems/SunShrine.md) |
 | the signal leads to the Clanker town, a Strider city or the Sky City | [ShipSignal](systems/ShipSignal.md) |
@@ -2037,6 +2062,7 @@ the symptom once you have the answer — see [CONTRIBUTING.md](CONTRIBUTING.md).
 | the vehicle drives fine for the host but a client steers a body that snaps back | [Vehicles](systems/Vehicles.md) |
 | the vehicle stops answering its pilot the moment a passenger takes another seat on it | [Vehicles](systems/Vehicles.md) |
 | the versus lobby's player names come out too small on an ultrawide and too large on a narrow window | [Lobby](systems/Lobby.md) |
+| the view widens while I sprint but a gadget's FOV kick flickers or adds on top of it | [PlayerCharacter](systems/PlayerCharacter.md) |
 | the visor cannot tell me which of two identical canisters on the wall I am pointing at | [Backpack](systems/Backpack.md) |
 | the visor comes back offset to one side after a menu closes | [Visor](systems/Visor.md) |
 | the visor describes what another player is looking at | [Visor](systems/Visor.md) |
@@ -2131,6 +2157,7 @@ the symptom once you have the answer — see [CONTRIBUTING.md](CONTRIBUTING.md).
 | there is an oxygen tank on the pack that nothing can take off | [Backpack](systems/Backpack.md) |
 | there is no Appa anywhere in the world | [AgentSystem](systems/AgentSystem.md) |
 | there is no COMMS tab on the terminal | [Terminal](systems/Terminal.md) |
+| there is no flag in the middle of the arena | [Arena](systems/Arena.md) |
 | there is no ground under the ship for most of the descent, only sky | [PlayerShip](systems/PlayerShip.md) |
 | there is no monowheel beside the ship after the crash landing | [PlayerShip](systems/PlayerShip.md) |
 | there is no Sky City in the world at all, and no Sky war party ever raises | [SkyTribe](systems/SkyTribe.md) |
@@ -2153,7 +2180,7 @@ the symptom once you have the answer — see [CONTRIBUTING.md](CONTRIBUTING.md).
 | two focus overlays outline things at each other's line thickness | [Backpack](systems/Backpack.md) |
 | two long buildings in a Settlement can never stand close along their long sides | [TerrainGeneration](systems/TerrainGeneration.md) |
 | two lumps meet with a visible seam or a fillet welded onto empty air | [FoamGun](systems/FoamGun.md) |
-| two players in the arena are stuck in practice / both on the same team | [Arena](systems/Arena.md) |
+| two players in the arena are both on the same team | [Arena](systems/Arena.md) |
 | two players' visors both announce OXYGEN CRITICAL when only one is low | [Visor](systems/Visor.md) |
 | two residents sit on one seat, or a player sits in a resident's lap | [Seats](systems/Seats.md) |
 | two residents talk while walking but stop dead to face each other | [Errands](systems/Errands.md) |
@@ -2504,14 +2531,18 @@ Longest match wins.
 | `Assets/Game/Editor/Environment/SkyCitySettlementWiring.cs` | [SkyTribe](systems/SkyTribe.md) |
 | `Assets/Game/Editor/Tests/GroupMemberTakenByPlayerTests.cs` | [Striders](systems/Striders.md) |
 | `Assets/Game/Editor/World/ColonyAirlockPassageAuthoring.cs` | [ColonyResidents](systems/ColonyResidents.md) |
+| `Assets/Game/Prefabs/Agents/Characters/ArenaFighter.prefab` | [Arena](systems/Arena.md) |
 | `Assets/Game/Prefabs/Environment/Structures/SatelliteTower` | [SatelliteDish](systems/SatelliteDish.md) |
+| `Assets/Game/ScriptableObjects/Arena/NomadArenaDraft.asset` | [Arena](systems/Arena.md) |
 | `Assets/Game/Scripts/Agents/Modules/Quest/HerbBoundLife.cs` | [WitchFight](systems/WitchFight.md) |
 | `Assets/Game/Scripts/Agents/Modules/Riding/SaddleSocket.cs` | [Saddles](systems/Saddles.md) |
 | `Assets/Game/Scripts/Agents/Residents/Body/ErrandRunner.cs` | [Errands](systems/Errands.md) |
 | `Assets/Game/Scripts/Agents/Residents/Editor/SeatPlacer.cs` | [Seats](systems/Seats.md) |
 | `Assets/Game/Scripts/Agents/Residents/Plan/StationStand.cs` | [Stations](systems/Stations.md) |
 | `Assets/Game/Scripts/Gameplay/SpriteHamlet/ShimmerCloak.cs` | [WitchFight](systems/WitchFight.md) |
+| `Assets/Game/Scripts/Gameplay/Status/GravityBubbleShell.cs` | [Artifacts](systems/Artifacts.md) |
 | `Assets/Game/Scripts/Gameplay/Status/HeldStandingStatus.cs` | [Lasso](systems/Lasso.md) |
+| `Assets/Game/Scripts/Presentation/UI/HUD/ArenaDraftCard.cs` | [Arena](systems/Arena.md) |
 | `Assets/Game/Scripts/Presentation/UI/Pages/IPosterOffer.cs` | [Bounties](systems/Bounties.md) |
 | `Assets/Game/Scripts/Vehicles/Monowheel/MonowheelGround.cs` | [Monowheel](systems/Monowheel.md) |
 | `Assets/Game/Scripts/World/ProceduralGeneration/Heightmap/` | [NoiseHeightmap](systems/NoiseHeightmap.md) |
@@ -2574,8 +2605,10 @@ Longest match wins.
 | `Assets/Game/Scripts/Gameplay/SpriteHamlet/PoisonPips.cs` | [WitchFight](systems/WitchFight.md) |
 | `Assets/Game/Scripts/Gameplay/SpriteHamlet/WitchArena.cs` | [WitchFight](systems/WitchFight.md) |
 | `Assets/Game/Scripts/Gameplay/SpriteHamlet/WitchFight.cs` | [WitchFight](systems/WitchFight.md) |
+| `Assets/Game/Scripts/Gameplay/Status/FrostBubbleShell.cs` | [Artifacts](systems/Artifacts.md) |
 | `Assets/Game/Scripts/Items/Artifacts/Leash/HogtieWrap.cs` | [Hogtie](systems/Hogtie.md) |
 | `Assets/Game/Scripts/Presentation/Appearance/EyeBlink.cs` | [StylizedEyes](systems/StylizedEyes.md) |
+| `Assets/Game/Scripts/Presentation/UI/HUD/ArenaDraftUI.cs` | [Arena](systems/Arena.md) |
 | `Assets/Game/Scripts/Presentation/UI/Pages/QuestLogUI.cs` | [Objectives](systems/Objectives.md) |
 | `Assets/Game/Scripts/Presentation/UI/Theme/VisorStyle.cs` | [Visor](systems/Visor.md) |
 | `Assets/Game/Scripts/Vehicles/Monowheel/MonowheelLean.cs` | [Vehicles](systems/Vehicles.md) |
@@ -2603,6 +2636,7 @@ Longest match wins.
 | `Assets/Game/Resources/Items/Artifacts/StormFlask.asset` | [StormFlask](systems/StormFlask.md) |
 | `Assets/Game/Scenes/Tests/CreatureAnimationReview.unity` | [CreatureAnimationReview](systems/CreatureAnimationReview.md) |
 | `Assets/Game/Scripts/Characters/Player/Combat/ArmAim.cs` | [Flashlight](systems/Flashlight.md) |
+| `Assets/Game/Scripts/Gameplay/Status/IceLockedStatus.cs` | [Artifacts](systems/Artifacts.md) |
 | `Assets/Game/Scripts/Gameplay/Status/SwallowedStatus.cs` | [BottledSingularity](systems/BottledSingularity.md) |
 | `Assets/Game/Scripts/Gameplay/Traversal/INavLinkGate.cs` | [ColonyResidents](systems/ColonyResidents.md) |
 | `Assets/Game/Scripts/Gameplay/Traversal/NavLinkAreas.cs` | [Ladders](systems/Ladders.md) |
@@ -2632,6 +2666,7 @@ Longest match wins.
 | `Assets/Game/Scripts/Agents/entity/IAirborneCarrier.cs` | [NpcFlight](systems/NpcFlight.md) |
 | `Assets/Game/Scripts/Agents/entity/WornGauntletUser.cs` | [BodyEquipment](systems/BodyEquipment.md) |
 | `Assets/Game/Scripts/Gameplay/Ragdoll/PlayerRagdoll.cs` | [PlayerCharacter](systems/PlayerCharacter.md) |
+| `Assets/Game/Scripts/Gameplay/Status/FloatingStatus.cs` | [Artifacts](systems/Artifacts.md) |
 | `Assets/Game/Scripts/Gameplay/Terminal/ShipPartInfo.cs` | [ShipSchematic](systems/ShipSchematic.md) |
 | `Assets/Game/Scripts/Items/Artifacts/Leash/SkinCoil.cs` | [Hogtie](systems/Hogtie.md) |
 | `Assets/Game/Scripts/Items/Body/Focus/InspectStance.cs` | [BodyEquipment](systems/BodyEquipment.md) |
@@ -2640,6 +2675,7 @@ Longest match wins.
 | `Assets/Game/Scripts/Items/Inventory/Core/DoubleTap.cs` | [BodyEquipment](systems/BodyEquipment.md) |
 | `Assets/Game/Scripts/Presentation/UI/HUD/ArenaHudUI.cs` | [Arena](systems/Arena.md) |
 | `Assets/Game/Art/Animations/Creatures/Esko.controller` | [Ranch](systems/Ranch.md) |
+| `Assets/Game/Art/Materials/Effects/ArenaGlowInlay.mat` | [Arena](systems/Arena.md) |
 | `Assets/Game/Art/Materials/Environment/SatelliteTower` | [SatelliteDish](systems/SatelliteDish.md) |
 | `Assets/Game/Art/Shaders/Artifacts/FoamSurface.shader` | [FoamGun](systems/FoamGun.md) |
 | `Assets/Game/Art/Shaders/Environment/GrassShared.hlsl` | [Grass](systems/Grass.md) |
@@ -2660,6 +2696,7 @@ Longest match wins.
 | `Assets/Game/Scripts/Agents/World/AbandonedVehicle.cs` | [Striders](systems/Striders.md) |
 | `Assets/Game/Scripts/Gameplay/SpriteHamlet/RueBomb.cs` | [WitchFight](systems/WitchFight.md) |
 | `Assets/Game/Scripts/Gameplay/Status/BurningStatus.cs` | [Flamethrower](systems/Flamethrower.md) |
+| `Assets/Game/Scripts/Gameplay/Status/ChilledStatus.cs` | [Artifacts](systems/Artifacts.md) |
 | `Assets/Game/Scripts/Gameplay/Terminal/DragGesture.cs` | [ShipSchematic](systems/ShipSchematic.md) |
 | `Assets/Game/Scripts/Items/Artifacts/FireExtinguisher` | [ShipTransmitterFire](systems/ShipTransmitterFire.md) |
 | `Assets/Game/Scripts/Items/Equipped/JetpackNozzles.cs` | [Jetpack](systems/Jetpack.md) |
@@ -2726,6 +2763,8 @@ Longest match wins.
 | `Assets/Game/Scripts/Agents/AI/Motors/AgentCarry.cs` | [CarriedAgent](systems/CarriedAgent.md) |
 | `Assets/Game/Scripts/Agents/Residents/Mind/Favor.cs` | [ResidentReputation](systems/ResidentReputation.md) |
 | `Assets/Game/Scripts/Gameplay/Status/BoundStatus.cs` | [Lasso](systems/Lasso.md) |
+| `Assets/Game/Scripts/Gameplay/Status/GravityLift.cs` | [Artifacts](systems/Artifacts.md) |
+| `Assets/Game/Scripts/Gameplay/Status/StatusShell.cs` | [Artifacts](systems/Artifacts.md) |
 | `Assets/Game/Scripts/Items/Artifacts/SprayerItem.cs` | [ShipTransmitterFire](systems/ShipTransmitterFire.md) |
 | `Assets/Game/Scripts/Items/Artifacts/StrapOnBooster` | [StrapOnBooster](systems/StrapOnBooster.md) |
 | `Assets/Game/Scripts/Items/Equipped/BoneResolver.cs` | [BodyEquipment](systems/BodyEquipment.md) |
@@ -2736,6 +2775,7 @@ Longest match wins.
 | `Assets/Game/Scripts/World/Colony/AirlockPassage.cs` | [ColonyResidents](systems/ColonyResidents.md) |
 | `Assets/Game/Scripts/World/Colony/AirlockTransit.cs` | [ColonyResidents](systems/ColonyResidents.md) |
 | `Assets/Game/Art/Materials/Effects/AirlockMist.mat` | [ColonyInterior](systems/ColonyInterior.md) |
+| `Assets/Game/Art/Materials/Effects/ArenaRipple.mat` | [Arena](systems/Arena.md) |
 | `Assets/Game/Art/Models/Items/strap_on_booster.fbx` | [StrapOnBooster](systems/StrapOnBooster.md) |
 | `Assets/Game/Art/Models/_Source~/models/creatures/` | [WildCreatures](systems/WildCreatures.md) |
 | `Assets/Game/Art/Shaders/Effects/SixWayMist.shader` | [ColonyInterior](systems/ColonyInterior.md) |
@@ -2809,8 +2849,10 @@ Longest match wins.
 | `Assets/Game/Scripts/Presentation/EmissiveLamp.cs` | [SupplyGauge](systems/SupplyGauge.md) |
 | `Assets/Game/Scripts/World/Bounties/BountyHunt.cs` | [Bounties](systems/Bounties.md) |
 | `Assets/Game/Settings/SettlementLodSettings.asset` | [SettlementLods](systems/SettlementLods.md) |
+| `Assets/Game/Art/Materials/Effects/ArenaMote.mat` | [Arena](systems/Arena.md) |
 | `Assets/Game/Art/Materials/Items/FlameBillow.mat` | [Flamethrower](systems/Flamethrower.md) |
 | `Assets/Game/Art/Materials/Vehicles/SandDust.mat` | [VehicleDust](systems/VehicleDust.md) |
+| `Assets/Game/Art/Models/Props/arena_pedestal.fbx` | [Arena](systems/Arena.md) |
 | `Assets/Game/Art/Shaders/Effects/Flashlight.hlsl` | [Flashlight](systems/Flashlight.md) |
 | `Assets/Game/Art/Shaders/Effects/JetFlame.shader` | [Jetpack](systems/Jetpack.md) |
 | `Assets/Game/Art/Shaders/Effects/JetSmoke.shader` | [Jetpack](systems/Jetpack.md) |
@@ -2867,6 +2909,7 @@ Longest match wins.
 | `Assets/Game/Editor/World/WorldChunkerEditor.cs` | [WorldStreaming](systems/WorldStreaming.md) |
 | `Assets/Game/Scripts/Core/Multiplayer/Autotest/` | [Testing](systems/Testing.md) |
 | `Assets/Game/Scripts/Core/Persistence/Adapters/` | [Persistence](systems/Persistence.md) |
+| `Assets/Game/Scripts/Gameplay/Grip/MoveSpeed.cs` | [Artifacts](systems/Artifacts.md) |
 | `Assets/Game/Scripts/Gameplay/Objectives/Steps/` | [CrashSiteQuest](systems/CrashSiteQuest.md) |
 | `Assets/Game/Scripts/Gameplay/Puzzles/SunShrine` | [SunShrine](systems/SunShrine.md) |
 | `Assets/Game/Scripts/Items/Artifacts/Oathbranch` | [SpriteHamletQuest](systems/SpriteHamletQuest.md) |
@@ -3044,6 +3087,7 @@ Longest match wins.
 | `Assets/Game/Editor/Tests/QuestTests.cs` | [Objectives](systems/Objectives.md) |
 | `Assets/Game/Editor/Tests/RanchTests.cs` | [Ranch](systems/Ranch.md) |
 | `Assets/Game/Prefabs/Characters/Player/` | [PlayerCharacter](systems/PlayerCharacter.md) |
+| `Assets/Game/Prefabs/Environment/Arena/` | [Arena](systems/Arena.md) |
 | `Assets/Game/ScriptableObjects/Posters/` | [WantedPosters](systems/WantedPosters.md) |
 | `Assets/Game/Scripts/Characters/Player/` | [PlayerCharacter](systems/PlayerCharacter.md) |
 | `Assets/Game/Scripts/Core/GameServices/` | [CoreServices](systems/CoreServices.md) |
@@ -3054,6 +3098,7 @@ Longest match wins.
 | `Assets/Game/Terrain/VegetationGallery/` | [Foliage](systems/Foliage.md) |
 | `Assets/Game/Art/Animations/Creatures/` | [WildCreatures](systems/WildCreatures.md) |
 | `Assets/Game/Editor/Agents/EyeStyle.cs` | [StylizedEyes](systems/StylizedEyes.md) |
+| `Assets/Game/Editor/Items/MagazineGuns` | [Artifacts](systems/Artifacts.md) |
 | `Assets/Game/Editor/Tests/SeatTests.cs` | [Seats](systems/Seats.md) |
 | `Assets/Game/Resources/Items/Workshop/` | [GearDoor](systems/GearDoor.md) |
 | `Assets/Game/Scripts/Agents/AI/Motors/` | [NavMeshSystem](systems/NavMeshSystem.md) |
@@ -3183,6 +3228,7 @@ Longest match wins.
 | `Packages/manifest.json` | [ProjectConfig](systems/ProjectConfig.md) |
 | `tools/mist_flipbook.py` | [ColonyInterior](systems/ColonyInterior.md) |
 | `Assets/ThirdParty/CMU` | [HumanoidAnimation](systems/HumanoidAnimation.md) |
+| `tools/model_showcase` | [ModelShowcase](systems/ModelShowcase.md) |
 | `Assets/Game/Editor/` | [EditorTooling](systems/EditorTooling.md) |
 | `Assets/Game/Scenes/` | [Scenes](systems/Scenes.md) |
 | `Assets/Game/Audio/` | [audio](systems/audio.md) |
@@ -3191,4 +3237,4 @@ Longest match wins.
 | `.gitattributes` | [ProjectConfig](systems/ProjectConfig.md) |
 | `.gitignore` | [ProjectConfig](systems/ProjectConfig.md) |
 
-<!-- 2184 symptoms, 981 paths, 121 docs -->
+<!-- 2211 symptoms, 1000 paths, 122 docs -->

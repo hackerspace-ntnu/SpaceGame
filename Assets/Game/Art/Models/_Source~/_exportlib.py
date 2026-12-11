@@ -387,6 +387,20 @@ def export_collections(src, jobs, fix_inverted=False, triangulate=False):
             obj.location = obj.location + offset
 
 
+def face_library_forward():
+    """Turn a model built facing +Y round to the library's -Y forward, in memory.
+
+    A `prepare` for `export`. The showcase concepts (tools/model_showcase/concepts) were built
+    +Y forward, origin on the grip; every library item faces -Y, which the default axis
+    conversion lands on Unity +Z. Exported as built, an adopted concept's barrel would point
+    back at the player who holds it. Only root objects are turned: children follow their parent.
+    """
+    half_turn = Matrix.Rotation(3.141592653589793, 4, 'Z')
+    for obj in bpy.data.objects:
+        if obj.parent is None:
+            obj.matrix_world = half_turn @ obj.matrix_world
+
+
 def to_unity(v):
     """Blender `(x, y, z)` as it arrives in Unity through `export`'s flags:
     `(−x, z, −y)`. The X flip is the handedness change and was measured on an

@@ -289,7 +289,7 @@ namespace SpaceGame.Items
             // destroyed with it, because a red smoke trail that vanishes at the instant of the
             // bang erases the one thing the shot leaves behind.
             foreach (ParticleSystem effect in Streams())
-                Detach(effect);
+                ParticleHandoff.Detach(effect);
 
             Destroy(gameObject);
         }
@@ -334,7 +334,7 @@ namespace SpaceGame.Items
                 burst.transform.SetParent(null, worldPositionStays: true);
                 burst.transform.position = at;
                 burst.Play(withChildren: true);
-                SelfDestruct(burst);
+                ParticleHandoff.SelfDestruct(burst);
             }
 
             if (glow != null) glow.enabled = false;
@@ -384,31 +384,6 @@ namespace SpaceGame.Items
             yield return flame;
             yield return embers;
             yield return halo;
-        }
-
-        /// <summary>
-        /// Cut a running effect loose so it can finish in the air on its own.
-        /// </summary>
-        private static void Detach(ParticleSystem effect)
-        {
-            if (effect == null) return;
-
-            effect.transform.SetParent(null, worldPositionStays: true);
-            effect.Stop(withChildren: true, ParticleSystemStopBehavior.StopEmitting);
-            SelfDestruct(effect);
-        }
-
-        /// <summary>
-        /// Have an orphaned system clean itself up once its last particle dies.
-        ///
-        /// Set here rather than authored on the prefab: with `Destroy` baked into the asset, the
-        /// system would take the rocket's whole GameObject with it the moment it was stopped for
-        /// any other reason.
-        /// </summary>
-        private static void SelfDestruct(ParticleSystem effect)
-        {
-            var main = effect.main;
-            main.stopAction = ParticleSystemStopAction.Destroy;
         }
 
         private void OnValidate()

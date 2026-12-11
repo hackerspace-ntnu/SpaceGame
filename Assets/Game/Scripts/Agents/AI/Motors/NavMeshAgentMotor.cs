@@ -689,7 +689,10 @@ namespace SpaceGame.Agents
             }
 
             agent.stoppingDistance = Mathf.Max(0.01f, intent.StopDistance);
-            agent.speed = intent.GaitSpeed(defaultSpeed * walkSpeedMultiplier, defaultSpeed);
+            // A chill on the body takes its share off the gait — the same question the player's own
+            // movement asks (MoveSpeed), so a chilled creature and a chilled player slow alike.
+            agent.speed = intent.GaitSpeed(defaultSpeed * walkSpeedMultiplier, defaultSpeed)
+                          * MoveSpeed.For(gameObject);
 
             agent.isStopped = false;
 

@@ -125,7 +125,7 @@ namespace SpaceGame.Presentation.Lobbies
             // creating it listed is the choice that matches pressing "Host a game".
             string lobbyName = route.IsVersus() ? null : WorldSession.DisplayName;
 
-            VersusSetup versus = route.IsArena() ? VersusSetup.Arena(VersusRulesUI.StagedTeamSize)
+            VersusSetup versus = route.IsArena() ? VersusSetup.Arena(VersusRulesUI.StagedTeamSize, VersusRulesUI.StagedArenaMode)
                                : route.IsVersus() ? new VersusSetup(VersusRulesUI.StagedTeams, VersusRulesUI.StagedTeamSize)
                                : VersusSetup.None;
 

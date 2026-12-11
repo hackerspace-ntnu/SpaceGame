@@ -200,6 +200,12 @@ namespace SpaceGame.Characters
         private float fovOffsetTarget;
         private float fovOffset;
 
+        // A second, separate channel for the sprint widening (PlayerGaitCamera). Separate because
+        // every caller of SetFovOffset writes its target every frame and clears it when done: two
+        // of them on one channel would take turns overwriting each other and the view would flicker.
+        private float paceFovTarget;
+        private float paceFov;
+
         /// <summary>
         /// Ask for <paramref name="degrees"/> of extra field of view, eased in and out.
         ///
@@ -212,20 +218,38 @@ namespace SpaceGame.Characters
         /// </summary>
         public void SetFovOffset(float degrees) => fovOffsetTarget = degrees;
 
+        /// <summary>
+        /// Ask for <paramref name="degrees"/> of widening for running speed, eased like
+        /// <see cref="SetFovOffset"/> and with the same contract: set it every frame, 0 when done.
+        /// </summary>
+        public void SetPaceFovOffset(float degrees) => paceFovTarget = degrees;
+
         private void ApplyFieldOfView()
         {
             if (lookCamera == null) return;
-            lookCamera.fieldOfView = GameSettings.FieldOfView + fovOffset;
+
+            // The larger of the two, not their sum. Both say "fast"; a sprint into a grapple swing
+            // is not twice as fast as the swing, and summing them would open the view past anything
+            // either effect was tuned for.
+            lookCamera.fieldOfView = GameSettings.FieldOfView + Mathf.Max(fovOffset, paceFov);
         }
 
         private void TickFieldOfView()
         {
-            if (Mathf.Approximately(fovOffset, fovOffsetTarget)) return;
+            bool kickMoved = EaseFovOffset(ref fovOffset, fovOffsetTarget);
+            bool paceMoved = EaseFovOffset(ref paceFov, paceFovTarget);
 
-            float speed = fovOffsetTarget > fovOffset ? fovKickInSpeed : fovKickOutSpeed;
-            fovOffset = Mathf.MoveTowards(fovOffset, fovOffsetTarget, speed * Time.deltaTime);
+            if (kickMoved || paceMoved) ApplyFieldOfView();
+        }
 
-            ApplyFieldOfView();
+        /// <summary>Step one channel toward its target; false when it was already there.</summary>
+        private bool EaseFovOffset(ref float offset, float target)
+        {
+            if (Mathf.Approximately(offset, target)) return false;
+
+            float speed = target > offset ? fovKickInSpeed : fovKickOutSpeed;
+            offset = Mathf.MoveTowards(offset, target, speed * Time.deltaTime);
+            return true;
         }
 
         // ── Look-down offset ───────────────────────────────────────────────────
@@ -528,6 +552,11 @@ namespace SpaceGame.Characters
             // chest with nothing still running to bring it home.
             eyeOffset = 0f;
             if (EyeIsOnTheRig) ApplyLookDownOffset(playerCamera.transform);
+
+            // The same for the sprint widening: nothing eases it home while this is off, and a
+            // cutscene or ragdoll that keeps rendering through this camera would inherit it.
+            paceFov = paceFovTarget = 0f;
+            ApplyFieldOfView();
         }
 
         private void OnApplicationFocus(bool hasFocus)

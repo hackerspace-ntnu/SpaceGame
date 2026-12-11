@@ -12,6 +12,9 @@ namespace SpaceGame.Gameplay.Arena
     {
         public ArenaPhase Phase;
 
+        /// <summary>What takes a round. Set by the server when the match spawns and never changed after.</summary>
+        public ArenaMode Mode;
+
         /// <summary>Which round is being played or was just played, from 1. 0 before the first.</summary>
         public byte Round;
 
@@ -27,14 +30,11 @@ namespace SpaceGame.Gameplay.Arena
         /// </summary>
         public sbyte RoundWinner;
 
-        /// <summary>Server time the current timed phase (countdown, round over) ends at; 0 when untimed.</summary>
-        public double PhaseEndsAt;
-
         /// <summary>
-        /// The round in play is a practice round the host started alone: unscored, ending only when
-        /// everyone in it is down, and replaced by a real round as soon as both sides have a player.
+        /// Server time the current timed phase ends at — the countdown, the round result, and a
+        /// capture-the-flag round's clock; 0 when untimed (an elimination round).
         /// </summary>
-        public bool Practice;
+        public double PhaseEndsAt;
 
         public int ScoreOf(int team) => team == 0 ? ScoreTeam0 : ScoreTeam1;
 
@@ -50,7 +50,7 @@ namespace SpaceGame.Gameplay.Arena
             serializer.SerializeValue(ref AliveTeam1);
             serializer.SerializeValue(ref RoundWinner);
             serializer.SerializeValue(ref PhaseEndsAt);
-            serializer.SerializeValue(ref Practice);
+            serializer.SerializeValue(ref Mode);
         }
 
         public bool Equals(ArenaMatchState other) =>
@@ -58,12 +58,12 @@ namespace SpaceGame.Gameplay.Arena
             ScoreTeam0 == other.ScoreTeam0 && ScoreTeam1 == other.ScoreTeam1 &&
             AliveTeam0 == other.AliveTeam0 && AliveTeam1 == other.AliveTeam1 &&
             RoundWinner == other.RoundWinner && PhaseEndsAt.Equals(other.PhaseEndsAt) &&
-            Practice == other.Practice;
+            Mode == other.Mode;
 
         public override bool Equals(object obj) => obj is ArenaMatchState other && Equals(other);
 
         public override int GetHashCode() =>
             HashCode.Combine(HashCode.Combine(Phase, Round, ScoreTeam0, ScoreTeam1, AliveTeam0, AliveTeam1, RoundWinner),
-                             PhaseEndsAt, Practice);
+                             PhaseEndsAt, Mode);
     }
 }

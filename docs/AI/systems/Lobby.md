@@ -22,7 +22,7 @@ symptoms:
   - "the compiler cannot resolve Unity's Lobby type inside this folder"
   - "a lobby control looks enabled but does nothing while a request is in flight"
 reads_with: [UI, GameModes, Multiplayer]
-updated: 2026-11-19
+updated: 2026-12-08
 ---
 
 # Lobby
@@ -83,7 +83,7 @@ Shared widgets: [MenuStatusLine.cs](Assets/Game/Scripts/Presentation/UI/Widgets/
 | Concern | Owner |
 | --- | --- |
 | Roster, codes, listing, membership | **UGS Lobby.** Every mutation is a service call; there is no NGO traffic in this folder at all |
-| Lobby data (`Mode`, `TeamCount`, `TeamSize`, privacy, `GameState`) | **Host only** — `UpdateLobbyAsync` is host-restricted, hence `RequireHost` |
+| Lobby data (`Mode`, `ArenaMode` — arena lobbies only, Public — `TeamCount`, `TeamSize`, privacy, `GameState`) | **Host only** — `UpdateLobbyAsync` is host-restricted, hence `RequireHost` |
 | Player data (name, suit, team, team colour) | **Each member writes their own** via `UpdatePlayerAsync`. Team colour is therefore an *opinion*, tagged with the team it was cast FOR (`"swatch:stampMs:team"`) and resolved identically on every peer as the highest stamp among that team's votes (ties → earliest lobby order, strict `>`). The tag is what makes switching teams keep the destination's colour instead of importing yours — an untagged legacy vote falls back to the voter's current team |
 | Visibility | `GameState` and `Mode` are **Public** (the browser reads them before joining); everything else is Member |
 | Transport / connection | `SessionLauncher` + NGO. `IsHost` is `Current.HostId == AuthenticationService.PlayerId` — the lobby's host, not NGO's |

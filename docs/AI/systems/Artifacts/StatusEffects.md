@@ -2,11 +2,11 @@
 system: StatusEffects
 status: implemented
 layer: items
-summary: "Timed flags on a body — burning, frozen, slick, inflated, foamed, swallowed, shocked, bound, stasis — server-owned, shown everywhere"
-consumers: [Flamethrower, CryoSprayer, InflatorNozzle, FoamGun, StormFlask, BottledSingularity, Artifacts, Oathbranch, SpriteHamletQuest]
+summary: "Timed flags on a body — burning, frozen, slick, shocked, stasis, chilled, ice-locked, floating… — server-owned, shown everywhere"
+consumers: [Flamethrower, CryoSprayer, InflatorNozzle, FoamGun, StormFlask, BottledSingularity, Artifacts, Oathbranch, SpriteHamletQuest, FrostLance, GravityRevolver]
 symptoms:
   - "a status runs out but the body stays down, held, or still lit — the shock light, a frozen player"
-updated: 2026-10-21
+updated: 2026-12-11
 ---
 
 # Status effects
@@ -29,7 +29,7 @@ question. This is that system, written once.
   cryo sprayer both go through it, because a flame and a plume that disagreed about what a body is
   would be two rules to keep in step.
 - **A status is a kind plus an expiry.** `StatusKind` is an enum — `Burning`, `Frozen`, `Slick`,
-  `Inflated`, `Foamed`, `Swallowed`, `Shocked` (6), `Bound` (7), `Stasis` (8). Reapplying a kind refreshes its expiry rather than stacking a second copy;
+  `Inflated`, `Foamed`, `Swallowed`, `Shocked` (6), `Bound` (7), `Stasis` (8), `Chilled` (9), `IceLocked` (10), `Floating` (11). The numbers are wire ids: append, never reorder. Reapplying a kind refreshes its expiry rather than stacking a second copy;
   a body is burning or it is not. A kind that must not be extended by the source holding it there
   refuses the refresh through `StatusBehaviour.CanApply` — `Burning` does, so a fire is five seconds
   whatever keeps announcing it.
@@ -60,6 +60,9 @@ question. This is that system, written once.
 | `Foamed` | 10 s | Held in place (ragdolled, unlike `Frozen`). Broken early by damage |
 | `Shocked` | 3 s default (the Shock Harpoon applies 7.5 s), not extendable, 2 s immunity after | Helpless and on the floor: a player limp through `BodyHold.Take`, a creature through `AgentRagdoll.HoldDown` (the net's claim), both on every machine off the replicated flag, released the frame it clears. No damage of its own. Applied by the Shock Harpoon ([Artifacts.md](../Artifacts.md)). Drawn by `ShockedVisual`: the body flashes to an X-ray (a ghost of each renderer in `SpaceGame/XRayShell`) with a cartoon skeleton inside (`BodySkeleton`: a bone between every pair of the rig's joints, a skull with eye sockets, ribs), arcs jump along and across the bones, and a blue point light wavers over it. Tuned in `Resources/Effects/ShockLook.asset` |
 | `Stasis` | 5 s, **never extended** | Helpless like `Frozen`, inside a shimmering shell. Laid by the Oathbranch's bolt and the sprite hamlet's dome. The look belongs to the kind: `StasisStatus.OnApplied` puts a `StasisShell` on the body on every machine, which holds the animator and draws an ellipsoid fitted to the body's renderers, flickering in the last quarter. Who it passes is `StasisPass` (players + listed factions) |
+| `Chilled` | 3 s, refreshed by each hit; magnitude = stacks | Slower: ×0.62 at one stack, ×0.32 at two (`speedPerStack`), through `MoveSpeed`. Refused on a locked or warm body. The Frost Lance's third stack swaps it for `IceLocked` ([FrostLance.md](FrostLance.md)) |
+| `IceLocked` | 3 s, **never extended**, 2.4 s warm window after | Helpless and standing (`BodyHold.TakeStanding`) inside `FrostBubbleShell`. Any hit shatters it (`DamageWatchingStatus`). Nothing chills or locks a warm body |
+| `Floating` | 10 s, **never extended** | The Gravity Revolver's bubble ([GravityRevolver.md](GravityRevolver.md)): `GravityLift` raises the body 4.6 m and lets it fall; `GravityBubbleShell` draws the film. Soaks 50 damage as an `IDamageFilter`, then bursts. Suppresses, but `HoldsPose` is false: a player keeps aiming |
 | `Swallowed` | Named by the caller (the singularity's is ~3 s) | A flag and a clock, and nothing else — it does **not** suppress. The body has been moved into an interior by whatever ate it; this is how everything else knows. Never extended by a second source |
 
 **`Swallowed` is the odd one and worth reading before reusing it.** The other five change what a
@@ -112,6 +115,8 @@ frozen at the moment of a save reloads thawed and free, which is a small gift ra
 - **The stasis shell's material is loaded from `Resources/Status/StasisShell`** — the shell is added at
   runtime to whatever was hit and has no prefab to be handed one. Missing, bodies are still helpless but
   draw nothing, and one error says so.
+- **A condition drawn as a shell round the body derives `StatusShell`** (`StasisShell`, `FrostBubbleShell`, `GravityBubbleShell`). The base fits the look to the body's rendered bounds, holds the pose (unless `HoldsPose` is false), takes the shell down when the kind goes, and says whether it ended early (cleared with more than 0.15 s left) or ran out, so a shatter and a thaw are told apart on every machine with nothing on the wire. Looks load from `Resources/Status/`; one-shot endings are left with `Leave`, scaled to the shell.
+- **Speed goes through `MoveSpeed`, like grip goes through `GroundGrip`.** `ChilledStatus` is an `ISpeedSource`; the player's `CurrentMoveSpeed` and `NavMeshAgentMotor.ApplyMoveIntent` multiply by `MoveSpeed.For(body)` (the slowest answer wins). A mover that does not ask is not slowed.
 - **`line` is a reserved word in HLSL.** `StasisShell.shader` failed to compile with "unexpected token
   'line'" for a local variable of that name, and the orb rendered magenta in the item icon.
 - **Two authorities.** `Slick` on a *player* changes how their own movement resolves, and player

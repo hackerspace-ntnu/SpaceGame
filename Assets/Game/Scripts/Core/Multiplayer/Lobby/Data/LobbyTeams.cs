@@ -39,6 +39,13 @@ namespace SpaceGame.Core.Lobbies
             LobbyData.Text(lobby, LobbyKeys.Mode) == LobbyKeys.ModeArena;
 
         /// <summary>
+        /// What takes a round in this arena lobby. An arena lobby from a build before the key
+        /// existed, or one carrying a mode this build does not know, plays elimination.
+        /// </summary>
+        public static ArenaMode ArenaModeOf(Lobby lobby) =>
+            ArenaModes.FromIndex(LobbyData.Int(lobby, LobbyKeys.ArenaMode, (int)ArenaMode.Elimination));
+
+        /// <summary>
         /// How many teams this lobby is split into. Falls back to
         /// <see cref="VersusRules.DefaultTeams"/> when the key is absent or unparseable — a story
         /// lobby, or one from a build that predates VS — and is always clamped, so a value written

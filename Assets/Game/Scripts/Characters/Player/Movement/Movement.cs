@@ -261,9 +261,12 @@ namespace SpaceGame.Characters
         {
             get
             {
-                if (stance != null && stance.IsCrouching) return Mathf.Min(crouchSpeed, haulSpeedCap);
-                if (stance == null) return Mathf.Min(moveSpeed, haulSpeedCap);
-                return Mathf.Min(stance.IsSprinting ? sprintSpeed : moveSpeed, haulSpeedCap);
+                // A chill on the body takes its share off whatever the stance allows, read here on
+                // the machine that owns this body — the same split as the ground grip below.
+                float slowed = MoveSpeed.For(gameObject);
+                if (stance != null && stance.IsCrouching) return Mathf.Min(crouchSpeed * slowed, haulSpeedCap);
+                if (stance == null) return Mathf.Min(moveSpeed * slowed, haulSpeedCap);
+                return Mathf.Min((stance.IsSprinting ? sprintSpeed : moveSpeed) * slowed, haulSpeedCap);
             }
         }
 
@@ -335,7 +338,7 @@ namespace SpaceGame.Characters
             // on CLOSING speed by the suit itself, so letting the fall table charge for it too
             // would bill one landing twice. See WingsuitFlight.CheckForLanding for why the edge is
             // still consumed correctly on the frame the glide ends.
-            if (!tethered && !gliding && !climbing) HandleFallDamage(grounded);
+            if (!tethered && !gliding && !climbing && !floating) HandleFallDamage(grounded);
 
             // Under a wing this component is a passenger. Everything above still runs — the probe,
             // the grounded edge, the animator below — and only the two things the wing owns are
@@ -343,7 +346,7 @@ namespace SpaceGame.Characters
             // an early return at the top of FixedUpdate: that is what DisableGroundSnap does, and
             // a player with no grounded state and no animator updates for the whole flight is the
             // bug the tether was written to stop repeating.
-            if (gliding || climbing)
+            if (gliding || climbing || floating)
             {
                 lastYVelocity = rb.linearVelocity.y;
                 wasGrounded = grounded;
@@ -480,6 +483,30 @@ namespace SpaceGame.Characters
 
         /// <summary>Whether a ladder currently owns this body.</summary>
         public bool IsClimbing => climbing;
+
+        /// <summary>True while a gravity bubble carries this body — see <see cref="SetFloating"/>.</summary>
+        private bool floating;
+
+        /// <summary>
+        /// Hand the body to a gravity bubble's lift, or take it back.
+        ///
+        /// <para>
+        /// A passenger state like <see cref="SetClimbing"/>: the ground probe, the grounded edge and
+        /// the animator keep running, while the horizontal write, jumping, dashing and fall damage
+        /// are the lift's to skip — a walk target pulled toward fifty times a second would drag the
+        /// body back down the bubble's own drift, and the rise is not a fall to be billed. Fall
+        /// damage comes back with the body, so the drop after a pop is priced like any other.
+        /// </para>
+        /// <para>
+        /// Owner-side only, like every other state here: the lift that calls it runs on the machine
+        /// that owns this body. The caller MUST clear it; <c>GravityLift</c> does from every way it
+        /// can end.
+        /// </para>
+        /// </summary>
+        public void SetFloating(bool value) => floating = value;
+
+        /// <summary>Whether a gravity bubble owns this body's motion.</summary>
+        public bool IsFloating => floating;
 
         /// <summary>See <see cref="SetClimbing"/>. Owner-side only; nothing replicates it.</summary>
         private bool climbing;
@@ -764,7 +791,7 @@ namespace SpaceGame.Characters
             // merely tidiness: the leg jump is 7 m/s and it SETS the vertical axis, so pressing it
             // in the same physics step as the jumping rod's 11 m/s hop would overwrite the hop with
             // a smaller number and the player would go lower for having timed it well.
-            if (bouncing || climbing || HaulingBlocksActions)
+            if (bouncing || climbing || floating || HaulingBlocksActions)
             {
                 return false;
             }
@@ -806,7 +833,7 @@ namespace SpaceGame.Characters
 
         public void OnDash()
         {
-            if (rb == null || !isActiveAndEnabled || rb.isKinematic || HaulingBlocksActions)
+            if (rb == null || !isActiveAndEnabled || rb.isKinematic || floating || HaulingBlocksActions)
             {
                 return;
             }

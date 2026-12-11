@@ -40,6 +40,8 @@ namespace SpaceGame.EditorTools
             ["Oathbranch"]          = "fires a stasis bolt where it is aimed",
             ["BottledSingularity"]  = "thrown, and it takes whoever is nearby with it",
             ["ShockHarpoon"]        = "fires a wired harpoon that tases whoever it bites",
+            ["FrostLance"]          = "fires ice bolts that lock whoever they stack on",
+            ["GravityRevolver"]     = "a revolver; its rounds float you up to drop you",
         };
 
         private static IEnumerable<(string Name, InventoryItem Item, SerializedObject So)> AllItems() =>

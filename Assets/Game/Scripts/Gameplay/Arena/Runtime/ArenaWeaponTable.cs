@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 using SpaceGame.Items;
 
@@ -24,29 +25,18 @@ namespace SpaceGame.Gameplay.Arena
 
         [SerializeField] private Entry[] entries = Array.Empty<Entry>();
 
+        private readonly List<float> weights = new();
+        private readonly List<int> drawn = new();
+
         /// <summary>A weighted pick, or null when the table has nothing with a prefab and a weight.</summary>
         public InventoryItem Pick()
         {
-            float total = 0f;
+            weights.Clear();
             foreach (Entry entry in entries)
-                if (IsUsable(entry)) total += entry.weight;
+                weights.Add(IsUsable(entry) ? entry.weight : 0f);
 
-            if (total <= 0f) return null;
-
-            float roll = UnityEngine.Random.value * total;
-            InventoryItem last = null;
-
-            foreach (Entry entry in entries)
-            {
-                if (!IsUsable(entry)) continue;
-
-                last = entry.item;
-                roll -= entry.weight;
-                if (roll <= 0f) return entry.item;
-            }
-
-            // Float rounding can leave a sliver past the last bucket; it belongs to the last usable entry.
-            return last;
+            WeightedDraw.Draw(weights, 1, () => UnityEngine.Random.value, drawn);
+            return drawn.Count > 0 ? entries[drawn[0]].item : null;
         }
 
         private static bool IsUsable(in Entry entry) =>
